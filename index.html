@@ -731,7 +731,21 @@
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBfuL53uuUcBP3OS3woanmZyiU68cVON44",
+  authDomain: "gemeinschaft-der-jesiden.firebaseapp.com",
+  projectId: "gemeinschaft-der-jesiden",
+  storageBucket: "gemeinschaft-der-jesiden.firebasestorage.app",
+  messagingSenderId: "454016126248",
+  appId: "1:454016126248:web:3878a522774956d508941d",
+  measurementId: "G-LELQXE9KEY"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
     const SESSION_KEY = 'ezidi_portal_session_v1';
     const SUPPORT_EMAIL = 'dimanyasidi2@gmail.com';
 
