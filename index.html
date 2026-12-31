@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemeinschaft – Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #fffaf0;
+      --surface: #ffffff;
+      --surface-2: #fef3c7;
+      --text: #291d06;
+      --muted: #7c5812;
+      --border: #f3d58d;
+      --accent: #f59e0b;
+      --accent-text: #1f1300;
+      --danger: #dc2626;
+    }
+
+    body.dark {
+      --bg: #171209;
+      --surface: #221b0e;
+      --surface-2: #302512;
+      --text: #fef3c7;
+      --muted: #d6b66d;
+      --border: #4a3817;
+      --accent: #fbbf24;
+      --accent-text: #1b1202;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(251, 191, 36, 0.30), transparent 42%),
+        radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.16), transparent 36%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(245, 158, 11, 0.03) 0px,
+          rgba(245, 158, 11, 0.03) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Dezentes Kultur-Wasserzeichen (21-strahlige Sonne) */
+    .ezidi-bg-sun {
+      position: fixed;
+      top: 50%;
+      right: -120px;
+      transform: translateY(-50%);
+      width: min(72vw, 560px);
+      height: min(72vw, 560px);
+      opacity: 0.10;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body.dark .ezidi-bg-sun {
+      opacity: 0.13;
+    }
+
+    header, main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .surface {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(180, 120, 10, 0.08);
+    }
+
+    .surface-2 {
+      background: color-mix(in srgb, var(--surface-2) 75%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .culture-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #451a03 0%, #92400e 45%, #d97706 100%);
+      color: #fffbeb;
+      box-shadow: 0 18px 40px rgba(120, 53, 15, 0.22);
+    }
+
+    .culture-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .culture-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px rgba(180, 120, 10, 0.16);
+    }
+
+    .surface-2 {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .btn {
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+    }
+
+    .field {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .tab-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- Jesidisches Kultur-Wasserzeichen: 21-strahlige Sonne im Hintergrund -->
+  <svg class="ezidi-bg-sun" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fbbf24" />
+        <stop offset="65%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.2" />
+      </radialGradient>
+    </defs>
+    <g fill="url(#sunGlow)">
+      <!-- 21 Strahlen -->
+      <polygon points="100,4 106,46 94,46" transform="rotate(0 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(17.14 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(34.28 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(51.43 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(68.57 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(85.71 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(102.86 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(120 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(137.14 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(154.29 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(171.43 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(188.57 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(205.71 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(222.86 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(240 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(257.14 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(274.29 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(291.43 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(308.57 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(325.71 100 100)" />
+      <polygon points="100,4 106,46 94,46" transform="rotate(342.86 100 100)" />
+      <circle cx="100" cy="100" r="46" />
+    </g>
+  </svg>
+
+  <!-- Kopfzeile -->
+  <header class="sticky top-0 z-30 border-b" style="background: var(--surface); border-color: var(--border);">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base shadow-sm" style="background: linear-gradient(135deg, #fde047, #f59e0b); color: var(--accent-text);">
+          ☀
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base truncate">Gemeinschaft</div>
+          <div id="currentUserSubtitle" class="text-xs truncate" style="color: var(--muted);">Nicht angemeldet</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggleBtn" class="btn btn-secondary" title="Design wechseln" aria-label="Design wechseln">🌓</button>
+        <button id="openSettingsBtn" class="btn btn-secondary" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+        <button id="openAdminBtn" class="btn btn-secondary hidden">🔒 Admin</button>
+        <button id="logoutBtn" class="btn btn-secondary" title="Abmelden">↩</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+    <!-- Navigation -->
+    <nav class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button class="tab-btn active" data-tab="feed">Beiträge</button>
+      <button class="tab-btn" data-tab="chat">Chat</button>
+      <button class="tab-btn" data-tab="profiles">Profile</button>
+    </nav>
+
+    <!-- Tab: Beiträge -->
+    <section id="tab-feed" class="space-y-5">
+      <!-- Moderner Kultur-Banner -->
+      <div class="culture-hero p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl relative z-10">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background: rgba(254, 243, 199, 0.2); border: 1px solid rgba(254, 243, 199, 0.35);">
+            ☀ Êzîdî Kultur & Gemeinschaft
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Unsere Wurzeln, unsere Sonne, unser Zusammenhalt.</h1>
+          <p class="text-sm sm:text-base" style="color: #fde68a;">
+            Ein moderner Ort für unsere Kultur, Traditionen, Bilder und den gemeinsamen Austausch.
+          </p>
+        </div>
+        <div class="w-28 h-28 sm:w-36 sm:h-36 shrink-0 relative z-10">
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg" aria-hidden="true">
+            <g fill="#fde047">
+              <polygon points="100,4 106,46 94,46" transform="rotate(0 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(17.14 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(34.28 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(51.43 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(68.57 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(85.71 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(102.86 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(120 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(137.14 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(154.29 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(171.43 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(188.57 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(205.71 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(222.86 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(240 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(257.14 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(274.29 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(291.43 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(308.57 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(325.71 100 100)" />
+              <polygon points="100,4 106,46 94,46" transform="rotate(342.86 100 100)" />
+              <circle cx="100" cy="100" r="42" fill="#f59e0b" stroke="#fef08a" stroke-width="5" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Kultur-Galerie -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="culture-card surface">
+          <div class="h-36 w-full" style="background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);">
+            <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <circle cx="160" cy="48" r="26" fill="#fef08a" opacity="0.9" />
+              <path d="M0 160 L0 120 Q80 95 160 115 T320 110 L320 160 Z" fill="#78350f" />
+              <!-- Lalish-inspirierte Kuppeln -->
+              <path d="M98 122 Q115 62 132 122 Z" fill="#fffbeb" />
+              <path d="M138 122 Q160 44 182 122 Z" fill="#fef3c7" />
+              <path d="M188 122 Q205 68 222 122 Z" fill="#fffbeb" />
+              <rect x="85" y="120" width="150" height="40" rx="6" fill="#92400e" />
+            </svg>
+          </div>
+          <div class="p-3.5">
+            <div class="font-bold text-sm">Lalish</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">Unser spirituelles Zentrum & Symbol des Friedens.</div>
+          </div>
+        </div>
+
+        <div class="culture-card surface">
+          <div class="h-36 w-full" style="background: linear-gradient(135deg, #1e1b4b 0%, #92400e 55%, #f59e0b 100%);">
+            <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <g transform="translate(160,80)">
+                <circle r="54" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(0)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(30)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(60)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(90)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(120)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(150)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(180)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(210)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(240)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(270)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(300)" />
+                <polygon points="0,-48 7,-16 -7,-16" fill="#fde047" transform="rotate(330)" />
+                <circle r="20" fill="#fbbf24" />
+              </g>
+            </svg>
+          </div>
+          <div class="p-3.5">
+            <div class="font-bold text-sm">Roja Êzîd (Die Sonne)</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">Licht, Hoffnung und unsere 21-strahlige Identität.</div>
+          </div>
+        </div>
+
+        <div class="culture-card surface">
+          <div class="h-36 w-full" style="background: linear-gradient(135deg, #065f46 0%, #0f766e 50%, #f59e0b 100%);">
+            <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <!-- Stilisierte Pfauenfeder (Tawûsê Melek Inspiration) -->
+              <path d="M160 150 Q158 95 160 40" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round" />
+              <ellipse cx="160" cy="64" rx="46" ry="52" fill="#0d9488" opacity="0.85" />
+              <ellipse cx="160" cy="62" rx="30" ry="36" fill="#1e3a8a" />
+              <ellipse cx="160" cy="62" rx="18" ry="22" fill="#f59e0b" />
+              <circle cx="160" cy="62" r="9" fill="#0f172a" />
+              <circle cx="163" cy="59" r="3" fill="#fef08a" />
+            </svg>
+          </div>
+          <div class="p-3.5">
+            <div class="font-bold text-sm">Tawûsê Melek</div>
+            <div class="text-xs mt-0.5" style="color: var(--muted);">Symbol unserer Tradition, Weisheit und Gemeinschaft.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Gemeinschafts-Beiträge</h2>
+          <p class="text-sm" style="color: var(--muted);">Texte, Bilder und Videos für Mitglieder.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggleMemberPostBtn" class="btn btn-primary">+ Beitrag teilen</button>
+          <select id="feedFilter" class="field" style="width: auto;">
+            <option value="all">Alle</option>
+            <option value="text">Text</option>
+            <option value="image">Bild</option>
+            <option value="video">Video</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Beitrag-Upload für alle eingeloggten Mitglieder -->
+      <form id="memberPostForm" class="surface p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">Neuen Beitrag teilen</h3>
+          <button type="button" id="closeMemberPostBtn" class="btn btn-secondary" style="padding: 0.3rem 0.65rem;">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Art des Beitrags</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" class="btn btn-primary member-type-btn" data-type="text">📝 Text</button>
+            <button type="button" class="btn btn-secondary member-type-btn" data-type="image">🖼 Bild</button>
+            <button type="button" class="btn btn-secondary member-type-btn" data-type="video">🎥 Video</button>
+          </div>
+          <input id="memberPostType" type="hidden" value="text" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Titel</label>
+          <input id="memberPostTitle" type="text" class="field" placeholder="z. B. Festtag in Lalish" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Inhalt / Beschreibung</label>
+          <textarea id="memberPostContent" rows="3" class="field" placeholder="Schreibe etwas zu deinem Beitrag..." required></textarea>
+        </div>
+        <div id="memberImageWrap" class="hidden space-y-2 surface-2 p-3">
+          <label class="block text-xs font-semibold">Bild hochladen (oder Link einfügen)</label>
+          <input id="memberImageFile" type="file" accept="image/*" class="field" />
+          <input id="memberImageUrl" type="url" class="field" placeholder="Oder Bild-Link https://..." />
+        </div>
+        <div id="memberVideoWrap" class="hidden space-y-2 surface-2 p-3">
+          <label class="block text-xs font-semibold">Video hochladen (MP4/WebM, max. 700 KB) oder Link einfügen</label>
+          <input id="memberVideoFile" type="file" accept="video/mp4,video/webm,video/ogg" class="field" />
+          <input id="memberVideoUrl" type="url" class="field" placeholder="Oder YouTube / TikTok / MP4-Link https://..." />
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Beitrag veröffentlichen</button>
+      </form>
+
+      <div id="feedList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Tab: Chat -->
+    <section id="tab-chat" class="hidden space-y-4">
+      <div class="surface p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="chatHeading" class="text-lg font-bold">Gemeinschafts-Chat</h2>
+            <p id="chatSubheading" class="text-sm" style="color: var(--muted);">Austausch unter geprüften Mitgliedern.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="chatTargetSelect" class="field" style="width: auto; padding: 0.4rem 0.65rem; font-size: 0.85rem;">
+              <option value="group">Gemeinschafts-Chat</option>
+            </select>
+            <span id="chatCount" class="text-xs px-2.5 py-1 rounded-full surface-2 shrink-0">0 Nachrichten</span>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+
+        <form id="chatForm" class="flex gap-2 pt-2 border-t" style="border-color: var(--border);">
+          <input id="chatInput" type="text" class="field" placeholder="Nachricht schreiben..." required />
+          <button type="submit" class="btn btn-primary shrink-0">Senden</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab: Profile -->
+    <section id="tab-profiles" class="hidden space-y-4">
+      <!-- Eigenes Profilbild -->
+      <div id="myProfileBanner" class="surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+
+      <!-- Mitglieder-Übersicht -->
+      <div class="surface p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-lg font-bold">Mitglieder-Profile</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="filterAllProfilesBtn" class="btn btn-primary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;">Alle</button>
+            <button type="button" id="filterFriendsBtn" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;">Meine Freunde (0)</button>
+          </div>
+        </div>
+        <div>
+          <input id="profileSearchInput" type="search" class="field" placeholder="Nach Name, Kaste, Dorf oder Land suchen..." />
+        </div>
+        <div id="profilesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Login / Zugangs-Gate -->
+  <div id="accessGate" class="modal-backdrop">
+    <div class="modal-card space-y-4">
+      <div>
+        <h2 class="text-xl font-bold">Mitglieder-Anmeldung</h2>
+        <p class="text-sm mt-1" style="color: var(--muted);">
+          Bitte fülle deine Angaben aus. Nutzung ab <strong>12 Jahren</strong>.
+        </p>
+      </div>
+
+      <form id="gateForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Name *</label>
+            <input id="gateFirstName" type="text" class="field" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nachname *</label>
+            <input id="gateLastName" type="text" class="field" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">E-Mail *</label>
+            <input id="gateEmail" type="email" class="field" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Geburtsdatum (ab 12 J.) *</label>
+            <input id="gateBirthdate" type="date" class="field" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Herkunft – Dorf *</label>
+            <input id="gateVillage" type="text" class="field" placeholder="z. B. Lalish / Baadre" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Herkunft – Land *</label>
+            <input id="gateCountry" type="text" class="field" placeholder="z. B. Irak / Deutschland" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Kaste *</label>
+            <select id="gateCaste" class="field" required>
+              <option value="">Bitte wählen...</option>
+              <option value="PIR">PIR</option>
+              <option value="SHEX">SHEX</option>
+              <option value="MRID">MRID</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Zugangscode *</label>
+            <input id="gateCode" type="password" class="field" placeholder="Einladungscode" required />
+          </div>
+        </div>
+
+        <p id="gateStatus" class="text-sm font-medium" style="color: var(--danger);"></p>
+
+        <button type="submit" class="btn btn-primary w-full">Einloggen</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hinweis-Modal nach dem Login -->
+  <div id="welcomeWarningModal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4 text-center" style="max-width: 460px;">
+      <div class="text-4xl">⚠️</div>
+      <h2 class="text-xl font-bold">Achtung</h2>
+      <p class="text-sm leading-relaxed" style="color: var(--muted);">
+        Diese App ist <strong>nur für Jesiden</strong> gedacht. Wenn Sie kein Jeside sind, loggen Sie sich bitte sofort aus – ansonsten werden Sie direkt verbannt.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <button id="warningLogoutBtn" type="button" class="btn btn-danger flex-1">Ausloggen</button>
+        <button id="warningAcceptBtn" type="button" class="btn btn-primary flex-1">Ich bin Jeside – Weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Einstellungen-Modal (zuerst Optionsliste) -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="settingsTitle" class="text-lg font-bold">Einstellungen</h2>
+        <button id="closeSettingsBtn" class="btn btn-secondary">✕</button>
+      </div>
+
+      <!-- Optionsliste -->
+      <div id="settingsMenu" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button class="surface-2 p-4 text-left hover:opacity-90 cursor-pointer" data-setting="profile">
+          <div class="font-bold">Profil</div>
+          <div class="text-xs mt-1" style="color: var(--muted);">Eigene Daten & Bio prüfen</div>
+        </button>
+        <button class="surface-2 p-4 text-left hover:opacity-90 cursor-pointer" data-setting="contact">
+          <div class="font-bold">Kontakt</div>
+          <div class="text-xs mt-1" style="color: var(--muted);">dimanyasidi2@gmail.com</div>
+        </button>
+        <button class="surface-2 p-4 text-left hover:opacity-90 cursor-pointer" data-setting="support">
+          <div class="font-bold">Support</div>
+          <div class="text-xs mt-1" style="color: var(--muted);">Nachricht an Support senden</div>
+        </button>
+        <button class="surface-2 p-4 text-left hover:opacity-90 cursor-pointer" data-setting="feedback">
+          <div class="font-bold">Feedback</div>
+          <div class="text-xs mt-1" style="color: var(--muted);">Verbesserungen teilen</div>
+        </button>
+      </div>
+
+      <!-- Detail-Ansicht -->
+      <div id="settingsDetail" class="hidden space-y-3">
+        <button id="settingsBackBtn" class="btn btn-secondary">← Zurück zur Liste</button>
+        <div id="settingsDetailBody" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin-Modal -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Admin-Bereich</h2>
+        <button id="closeAdminBtn" class="btn btn-secondary">✕</button>
+      </div>
+
+      <div id="adminLoginBox" class="space-y-3">
+        <label class="block text-xs font-semibold">Admin-PIN</label>
+        <input id="adminPinInput" type="password" class="field" placeholder="PIN eingeben" />
+        <p id="adminPinError" class="text-sm" style="color: var(--danger);"></p>
+        <button id="adminPinSubmit" class="btn btn-primary w-full">Entsperren</button>
+      </div>
+
+      <div id="adminPanel" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button class="tab-btn active" data-admin-tab="post">Beitrag erstellen</button>
+          <button class="tab-btn" data-admin-tab="users">Nutzer & Bann</button>
+          <button class="tab-btn" data-admin-tab="manage">Verwalten</button>
+        </div>
+
+        <!-- Beitrag erstellen -->
+        <form id="adminPostForm" class="space-y-3" data-admin-panel="post">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Was möchtest du teilen?</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="btn btn-primary post-type-btn" data-type="text">📝 Text</button>
+              <button type="button" class="btn btn-secondary post-type-btn" data-type="image">🖼 Bild</button>
+              <button type="button" class="btn btn-secondary post-type-btn" data-type="video">🎥 Video</button>
+            </div>
+            <input id="postType" type="hidden" value="text" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Titel</label>
+            <input id="postTitle" type="text" class="field" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Inhalt / Beschreibung</label>
+            <textarea id="postContent" rows="3" class="field" required></textarea>
+          </div>
+          <div id="postImageWrap" class="hidden space-y-2 surface-2 p-3">
+            <label class="block text-xs font-semibold">Bild hochladen (oder Link einfügen)</label>
+            <input id="postImageFile" type="file" accept="image/*" class="field" />
+            <input id="postImageUrl" type="url" class="field" placeholder="Oder Bild-Link https://..." />
+          </div>
+          <div id="postVideoWrap" class="hidden space-y-2 surface-2 p-3">
+            <label class="block text-xs font-semibold">Video-Link (z. B. YouTube / MP4)</label>
+            <input id="postVideoUrl" type="url" class="field" placeholder="https://..." />
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Veröffentlichen</button>
+        </form>
+
+        <!-- Nutzer & Bann -->
+        <div id="adminUsersPanel" class="hidden space-y-3" data-admin-panel="users">
+          <form id="banForm" class="flex flex-col sm:flex-row gap-2">
+            <input id="banIdentity" type="text" class="field" placeholder="E-Mail oder Name zum Bannen..." required />
+            <button type="submit" class="btn btn-danger shrink-0">Bannen</button>
+          </form>
+          <div id="bannedList" class="space-y-2"></div>
+          <div id="registeredUsersList" class="space-y-2 pt-2 border-t" style="border-color: var(--border);"></div>
+        </div>
+
+        <!-- Verwalten -->
+        <div id="adminManagePanel" class="hidden space-y-4" data-admin-panel="manage">
+          <div class="surface-2 p-3 space-y-2">
+            <div class="font-semibold text-sm">Zugangscode & Admin-PIN ändern</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="newInviteCode" type="text" class="field" placeholder="Neuer Zugangscode" />
+              <input id="newAdminPin" type="password" class="field" placeholder="Neue Admin-PIN" />
+            </div>
+            <button id="saveSecurityBtn" class="btn btn-primary">Sicherheit speichern</button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-semibold text-sm">Beiträge löschen</div>
+            <div id="adminItemsList" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-2">
+            <button id="clearChatBtn" class="btn btn-danger">Chat komplett leeren</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const SESSION_KEY = 'ezidi_portal_session_v1';
+    const SUPPORT_EMAIL = 'dimanyasidi2@gmail.com';
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloud = false;
+      const defaultState = {
+      inviteCode: 'ezidi2026',
+      adminPin: '1234',
+      banned: [],
+      coAdmins: [], // [{ email, permissions: { deletePosts, banUsers, clearChat, writeGroupChat } }]
+      users: [],
+      messages: [
+        {
+          id: 'm1',
+          authorEmail: 'system@portal',
+          authorName: 'Willkommen',
+          authorCaste: 'GEMEINSCHAFT',
+          text: 'Willkommen im geschützten Gemeinschafts-Chat.',
+          time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+        }
+      ],
+      items: [
+        {
+          id: 'p1',
+          type: 'text',
+          title: 'Zusammenhalt & Schutz',
+          content: 'Dieses Portal dient dem Austausch innerhalb unserer Gemeinschaft. Bitte geht respektvoll miteinander um.',
+          media: '',
+          createdAt: new Date().toLocaleDateString('de-DE')
+        }
+      ],
+      settingsNotes: {
+        bio: '',
+        support: '',
+        feedback: ''
+      }
+    };
+
+    let state = structuredClone(defaultState);
+    let adminUnlocked = false;
+    let activeChatPartner = 'group'; // 'group' oder E-Mail der Person
+    let profileFilterMode = 'all'; // 'all' oder 'friends'
+
+    function getDmThreadId(emailA, emailB) {
+      const pair = [String(emailA || '').trim().toLowerCase(), String(emailB || '').trim().toLowerCase()].sort();
+      return `dm_${docIdFromEmail(pair[0])}__${docIdFromEmail(pair[1])}`;
+    }
+
+    function docIdFromEmail(email) {
+      return String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_') || 'unknown';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function getSessionUser() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const u = JSON.parse(raw);
+        return u && u.email ? u : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setSessionUser(user) {
+      try {
+        if (user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        else sessionStorage.removeItem(SESSION_KEY);
+      } catch {}
+    }
+
+    function calcAge(birthdateStr) {
+      if (!birthdateStr) return null;
+      const b = new Date(birthdateStr);
+      if (Number.isNaN(b.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - b.getFullYear();
+      const m = now.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      return age;
+    }
+
+    function isBanned(email, fullName) {
+      const e = (email || '').trim().toLowerCase();
+      const n = (fullName || '').trim().toLowerCase();
+      return state.banned.some((b) => {
+        const val = String(b || '').trim().toLowerCase();
+        return val && (val === e || val === n);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Cloud-Initialisierung & Echtzeit-Listener
+    async function initCloud() {
+      if (!firebaseConfig) {
+        renderAll();
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          renderAll();
+          return;
+        }
+        useCloud = true;
+        // 1. Konfig & Banns & Co-Admins
+        onSnapshot(
+          doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'),
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data.inviteCode) state.inviteCode = data.inviteCode;
+              if (data.adminPin) state.adminPin = data.adminPin;
+              state.banned = Array.isArray(data.banned) ? data.banned : [];
+              state.coAdmins = Array.isArray(data.coAdmins) ? data.coAdmins : [];
+            }
+            renderAll();
+          },
+          (err) => console.warn('Config-Listener Fehler:', err)
+        );
+
+        // 2. Mitglieder-Profile
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'users'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push(d.data()));
+            state.users = list;
+            renderProfiles();
+            renderChat();
+            if (adminUnlocked) renderAdminLists();
+          },
+          (err) => console.warn('Users-Listener Fehler:', err)
+        );
+
+        // 3. Gemeinschafts-Chat
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'messages'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (a.createdAtTs || 0) - (b.createdAtTs || 0));
+            state.messages = list.length ? list : defaultState.messages;
+            renderChat();
+          },
+          (err) => console.warn('Chat-Listener Fehler:', err)
+        );
+
+        // 4. Beiträge
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'items'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0));
+            state.items = list.length ? list : defaultState.items;
+            renderFeed();
+            if (adminUnlocked) renderAdminLists();
+          },
+          (err) => console.warn('Items-Listener Fehler:', err)
+        );
+      } catch (err) {
+        console.warn('Cloud-Start fehlgeschlagen, arbeite lokal:', err);
+      } finally {
+        renderAll();
+      }
+    }
+      async function cloudSaveConfig() {
+      if (!useCloud || !currentUser) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'main'), {
+          inviteCode: state.inviteCode,
+          adminPin: state.adminPin,
+          banned: state.banned,
+          coAdmins: state.coAdmins
+        });
+      } catch (err) {
+        console.warn('Config speichern fehlgeschlagen:', err);
+      }
+    }
+
+    async function cloudSaveUser(user) {
+      if (!useCloud || !currentUser || !user?.email) return;
+      try {
+        const userDocId = docIdFromEmail(user.email);
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', userDocId), user, { merge: true });
+      } catch (err) {
+        console.warn('Nutzer speichern fehlgeschlagen:', err);
+      }
+    }
+
+    function isPrimaryAdmin(user) {
+      return Boolean(user && (user.email || '').trim().toLowerCase() === SUPPORT_EMAIL.toLowerCase());
+    }
+
+    function getCoAdminConfig(user) {
+      if (!user?.email) return null;
+      const email = user.email.trim().toLowerCase();
+      return state.coAdmins.find((c) => (c.email || '').trim().toLowerCase() === email) || null;
+    }
+
+    function getAdminPermissions(user) {
+      if (isPrimaryAdmin(user)) {
+        return {
+          isPrimary: true,
+          isCoAdmin: false,
+          canAccessAdmin: true,
+          deletePosts: true,
+          banUsers: true,
+          clearChat: true,
+          writeGroupChat: true,
+          manageSecurity: true,
+          manageCoAdmins: true
+        };
+      }
+      const co = getCoAdminConfig(user);
+      if (co) {
+        const perms = co.permissions || {};
+        return {
+          isPrimary: false,
+          isCoAdmin: true,
+          canAccessAdmin: true,
+          deletePosts: Boolean(perms.deletePosts),
+          banUsers: Boolean(perms.banUsers),
+          clearChat: Boolean(perms.clearChat),
+          writeGroupChat: Boolean(perms.writeGroupChat),
+          manageSecurity: false,
+          manageCoAdmins: false
+        };
+      }
+      return {
+        isPrimary: false,
+        isCoAdmin: false,
+        canAccessAdmin: false,
+        deletePosts: false,
+        banUsers: false,
+        clearChat: false,
+        writeGroupChat: false,
+        manageSecurity: false,
+        manageCoAdmins: false
+      };
+    }
+
+    function renderHeader() {
+      const sub = document.getElementById('currentUserSubtitle');
+      const adminBtn = document.getElementById('openAdminBtn');
+      const me = getCurrentUserRecord();
+      const perms = getAdminPermissions(me);
+
+      if (sub) {
+        if (me) {
+          const fullName = `${me.firstName || ''} ${me.lastName || ''}`.trim() || me.email;
+          const roleSuffix = perms.isPrimary ? ' • Admin' : (perms.isCoAdmin ? ' • Co-Admin' : '');
+          sub.textContent = `${fullName}${me.caste ? ` • ${me.caste}` : ''}${roleSuffix}`;
+        } else {
+          sub.textContent = 'Nicht angemeldet';
+        }
+      }
+
+      if (adminBtn) {
+        adminBtn.classList.toggle('hidden', !perms.canAccessAdmin);
+        adminBtn.textContent = perms.isPrimary ? '🔒 Admin' : '🛡 Co-Admin';
+      }
+    }
+
+    async function cloudAddMessage(msg) {
+      if (!useCloud || !currentUser) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msg.id), msg);
+      } catch (err) {
+        console.warn('Nachricht senden fehlgeschlagen:', err);
+      }
+    }
+
+    async function cloudClearMessages() {
+      if (!useCloud || !currentUser) return;
+      try {
+        const ids = state.messages.map((m) => m.id).filter(Boolean);
+        await Promise.all(ids.map((id) => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', id))));
+      } catch (err) {
+        console.warn('Chat leeren fehlgeschlagen:', err);
+      }
+    }
+
+    async function cloudAddItem(item) {
+      if (!useCloud || !currentUser) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'items', item.id), item);
+      } catch (err) {
+        console.warn('Beitrag speichern fehlgeschlagen:', err);
+      }
+    }
+
+    async function cloudDeleteItem(id) {
+      if (!useCloud || !currentUser || !id) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'items', id));
+      } catch (err) {
+        console.warn('Beitrag löschen fehlgeschlagen:', err);
+      }
+    }
+
+    function getCurrentUserRecord() {
+      const session = getSessionUser();
+      if (!session?.email) return null;
+      const found = state.users.find((u) => (u.email || '').toLowerCase() === session.email.toLowerCase());
+      return found ? { ...session, ...found } : session;
+    }
+
+    function renderAvatar(user, size = 44) {
+      const name = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.name || user.email || '?' : '?';
+      const initial = escapeHtml(name.charAt(0).toUpperCase());
+      if (user?.avatar) {
+        return `<img src="${user.avatar}" alt="${escapeHtml(name)}" class="avatar" style="width:${size}px;height:${size}px;" />`;
+      }
+      return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.max(12, Math.round(size * 0.4))}px;">${initial}</div>`;
+    }
+
+    function getVideoPreviewHtml(url, title) {
+      const safeUrl = escapeHtml(url || '');
+      const safeTitle = escapeHtml(title || 'Video');
+      if (!url) return '';
+
+      // 1. YouTube-Link erkennen & Vorschaubild anzeigen
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        const videoId = ytMatch[1];
+        const thumbUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        return `
+          <a href="${safeUrl}" target="_blank" rel="noopener" class="relative block w-full h-52 rounded-xl overflow-hidden mb-3 group border" style="border-color: var(--border);">
+            <img src="${thumbUrl}" alt="${safeTitle}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+            <div class="absolute inset-0 flex items-center justify-center" style="background: rgba(0, 0, 0, 0.28);">
+              <div class="w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-lg" style="background: var(--accent); color: var(--accent-text);">▶</div>
+            </div>
+          </a>
+        `;
+      }
+
+      // 1b. TikTok-Video direkt in der App einbetten
+      const ttMatch = url.match(/tiktok\.com\/.*\/video\/(\d+)/i);
+      if (ttMatch && ttMatch[1]) {
+        const ttId = ttMatch[1];
+        return `
+          <div class="w-full rounded-xl overflow-hidden mb-3 border bg-black" style="border-color: var(--border); height: 520px;">
+            <iframe
+              src="https://www.tiktok.com/embed/v2/${ttId}"
+              title="${safeTitle}"
+              class="w-full h-full border-0"
+              allow="autoplay; encrypted-media; fullscreen"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        `;
+      }
+
+      // 2. Direkte Video-Datei (.mp4, .webm, .ogg) direkt im Player zeigen
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        return `
+          <video controls preload="metadata" class="w-full h-52 object-cover rounded-xl mb-3 bg-black">
+            <source src="${safeUrl}" />
+            Dein Browser unterstützt dieses Video nicht.
+          </video>
+        `;
+      }
+
+      // 3. Fallback: Schöne Video-Vorschau-Karte mit Play-Symbol
+      return `
+        <a href="${safeUrl}" target="_blank" rel="noopener" class="relative flex flex-col items-center justify-center w-full h-44 rounded-xl overflow-hidden mb-3 border text-center p-4" style="background: linear-gradient(135deg, #451a03 0%, #92400e 60%, #d97706 100%); border-color: var(--border); color: #fffbeb;">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center text-lg shadow-md mb-2" style="background: #fde047; color: #1f1300;">▶</div>
+          <span class="text-sm font-bold">Video abspielen</span>
+          <span class="text-xs opacity-80 truncate max-w-full mt-0.5">${safeUrl}</span>
+        </a>
+      `;
+    }
+
+    function renderFeed() {
+      const filter = document.getElementById('feedFilter')?.value || 'all';
+      const list = document.getElementById('feedList');
+      if (!list) return;
+
+      const filtered = state.items.filter((it) => filter === 'all' || it.type === filter);
+      if (!filtered.length) {
+        list.innerHTML = `<div class="surface p-4 text-sm" style="color: var(--muted);">Keine Beiträge vorhanden.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((it) => {
+        let mediaHtml = '';
+        if (it.type === 'image' && it.media) {
+          mediaHtml = `<img src="${it.media}" alt="${escapeHtml(it.title)}" class="w-full h-52 object-cover rounded-xl mb-3" />`;
+        } else if (it.type === 'video' && it.media) {
+          mediaHtml = getVideoPreviewHtml(it.media, it.title);
+        }
+        const authorLine = it.authorName ? ` • von ${escapeHtml(it.authorName)}` : '';
+        return `
+          <article class="surface p-4 flex flex-col justify-between">
+            <div>
+              ${mediaHtml}
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">${escapeHtml(it.title)}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full surface-2 uppercase">${escapeHtml(it.type)}</span>
+              </div>
+              <p class="text-sm whitespace-pre-line" style="color: var(--muted);">${escapeHtml(it.content)}</p>
+            </div>
+            <div class="text-xs mt-3 pt-2 border-t" style="border-color: var(--border); color: var(--muted);">
+              ${escapeHtml(it.createdAt || '')}${authorLine}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      const count = document.getElementById('chatCount');
+      const heading = document.getElementById('chatHeading');
+      const subheading = document.getElementById('chatSubheading');
+      const select = document.getElementById('chatTargetSelect');
+      if (!box) return;
+
+      const me = getCurrentUserRecord();
+      const myEmail = (me?.email || '').toLowerCase();
+
+      // Auswahl-Dropdown aktualisieren (bestehendes Design)
+      if (select) {
+        const others = state.users.filter((u) => (u.email || '').toLowerCase() !== myEmail);
+        const optionsHtml = [`<option value="group">Gemeinschafts-Chat</option>`].concat(
+          others.map((u) => {
+            const label = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email;
+            return `<option value="${escapeHtml(u.email)}">Privat: ${escapeHtml(label)}</option>`;
+          })
+        );
+        select.innerHTML = optionsHtml.join('');
+        select.value = activeChatPartner;
+      }
+
+      const isGroup = activeChatPartner === 'group';
+      const activePartnerUser = !isGroup
+        ? state.users.find((u) => (u.email || '').toLowerCase() === activeChatPartner.toLowerCase())
+        : null;
+
+      if (heading) {
+        heading.textContent = isGroup
+          ? 'Gemeinschafts-Chat'
+          : `Privat-Chat: ${activePartnerUser ? `${activePartnerUser.firstName || ''} ${activePartnerUser.lastName || ''}`.trim() : activeChatPartner}`;
+      }
+      if (subheading) {
+        subheading.textContent = isGroup
+          ? 'Austausch unter geprüften Mitgliedern.'
+          : 'Nur ihr beide könnt diese Nachrichten sehen.';
+      }
+
+      const visibleMessages = isGroup
+        ? state.messages.filter((m) => !m.isPrivate)
+        : state.messages.filter((m) => m.isPrivate && m.threadId === getDmThreadId(myEmail, activeChatPartner));
+
+      // Schreibrecht im Gemeinschafts-Chat: nur Haupt-Admin oder Co-Admins mit Freigabe
+      const canWriteCurrentChat = !isGroup || getAdminPermissions(me).writeGroupChat;
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const submitBtn = chatForm?.querySelector('button[type="submit"]');
+      if (chatInput && submitBtn) {
+        chatInput.disabled = !canWriteCurrentChat;
+        submitBtn.disabled = !canWriteCurrentChat;
+        chatInput.placeholder = canWriteCurrentChat
+          ? 'Nachricht schreiben...'
+          : 'Nur der Admin (oder freigegebene Co-Admins) dürfen im Gemeinschafts-Chat schreiben.';
+      }
+
+      if (count) count.textContent = `${visibleMessages.length} Nachrichten`;
+
+      if (!visibleMessages.length) {
+        box.innerHTML = `<div class="surface-2 p-3 text-sm" style="color: var(--muted);">Noch keine Nachrichten hier. Schreib die erste!</div>`;
+        return;
+      }
+
+      box.innerHTML = visibleMessages.map((m) => {
+        const sender = state.users.find((u) => u.email.toLowerCase() === (m.authorEmail || '').toLowerCase());
+        return `
+          <div class="surface-2 p-3 flex items-start gap-3">
+            ${renderAvatar(sender || { name: m.authorName }, 38)}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-bold truncate">
+                  ${escapeHtml(m.authorName)}
+                  <span class="ml-1 text-xs font-semibold px-1.5 py-0.5 rounded" style="background: var(--surface);">${escapeHtml(m.authorCaste || '')}</span>
+                </div>
+                <span class="text-xs shrink-0" style="color: var(--muted);">${escapeHtml(m.time || '')}</span>
+              </div>
+              <p class="text-sm mt-1 break-words">${escapeHtml(m.text)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openPrivateChat(email) {
+      activeChatPartner = email;
+      document.querySelectorAll('nav .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === 'chat');
+      });
+      ['feed', 'chat', 'profiles'].forEach((t) => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== 'chat');
+      });
+      renderChat();
+    }
+
+    function renderProfiles() {
+      const banner = document.getElementById('myProfileBanner');
+      const grid = document.getElementById('profilesGrid');
+      const me = getCurrentUserRecord();
+
+      if (banner && me) {
+        const age = calcAge(me.birthdate);
+        banner.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${renderAvatar(me, 60)}
+            <div>
+              <div class="font-bold text-base">${escapeHtml((me.firstName || '') + ' ' + (me.lastName || ''))}</div>
+              <div class="text-xs" style="color: var(--muted);">
+                ${escapeHtml(me.caste || '')} • ${escapeHtml(me.village || '')}, ${escapeHtml(me.country || '')}${age !== null ? ` • ${age} J.` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="btn btn-primary cursor-pointer">
+              Profilbild wählen
+              <input id="myAvatarInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            ${me.avatar ? `<button id="removeAvatarBtn" class="btn btn-secondary">Entfernen</button>` : ''}
+          </div>
+        `;
+
+        const avatarInput = document.getElementById('myAvatarInput');
+        if (avatarInput) {
+          avatarInput.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              const dataUrl = await fileToDataUrl(file);
+              me.avatar = dataUrl;
+              const idx = state.users.findIndex((u) => u.email.toLowerCase() === me.email.toLowerCase());
+              if (idx >= 0) state.users[idx].avatar = dataUrl;
+              else state.users.push(me);
+              setSessionUser(me);
+              await cloudSaveUser(me);
+              renderProfiles();
+              renderChat();
+              showToast('Profilbild gespeichert');
+            } catch {
+              showToast('Bild konnte nicht geladen werden');
+            }
+          });
+        }
+
+        const removeBtn = document.getElementById('removeAvatarBtn');
+        if (removeBtn) {
+          removeBtn.addEventListener('click', async () => {
+            me.avatar = '';
+            const idx = state.users.findIndex((u) => u.email.toLowerCase() === me.email.toLowerCase());
+            if (idx >= 0) state.users[idx].avatar = '';
+            setSessionUser(me);
+            await cloudSaveUser(me);
+            renderProfiles();
+            renderChat();
+            showToast('Profilbild entfernt');
+          });
+        }
+      }
+
+      if (grid) {
+        const myFollowing = Array.isArray(me?.following) ? me.following.map((e) => String(e).toLowerCase()) : [];
+        const filterAllBtn = document.getElementById('filterAllProfilesBtn');
+        const filterFriendsBtn = document.getElementById('filterFriendsBtn');
+        if (filterFriendsBtn) filterFriendsBtn.textContent = `Meine Freunde (${myFollowing.length})`;
+        if (filterAllBtn) {
+          filterAllBtn.classList.toggle('btn-primary', profileFilterMode === 'all');
+          filterAllBtn.classList.toggle('btn-secondary', profileFilterMode !== 'all');
+        }
+        if (filterFriendsBtn) {
+          filterFriendsBtn.classList.toggle('btn-primary', profileFilterMode === 'friends');
+          filterFriendsBtn.classList.toggle('btn-secondary', profileFilterMode !== 'friends');
+        }
+
+        const visibleUsers = profileFilterMode === 'friends'
+          ? state.users.filter((u) => myFollowing.includes((u.email || '').toLowerCase()))
+          : state.users;
+
+        const query = (document.getElementById('profileSearchInput')?.value || '').trim().toLowerCase();
+        const searchedUsers = query
+          ? visibleUsers.filter((u) => {
+              const haystack = [
+                u.firstName,
+                u.lastName,
+                u.email,
+                u.caste,
+                u.village,
+                u.country
+              ]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+              return haystack.includes(query);
+            })
+          : visibleUsers;
+
+        if (!searchedUsers.length) {
+          const emptyMsg = query
+            ? `Keine Mitglieder für „${escapeHtml(query)}“ gefunden.`
+            : (profileFilterMode === 'friends' ? 'Du folgst noch niemandem. Tippe bei einem Mitglied auf „Folgen“.' : 'Noch keine Mitglieder gelistet.');
+          grid.innerHTML = `<div class="text-sm" style="color: var(--muted);">${emptyMsg}</div>`;
+          return;
+        }
+        grid.innerHTML = searchedUsers.map((u) => {
+          const age = calcAge(u.birthdate);
+          const isMe = me && (u.email || '').toLowerCase() === (me.email || '').toLowerCase();
+          const isFollowing = myFollowing.includes((u.email || '').toLowerCase());
+          return `
+            <div class="surface-2 p-3 flex flex-col justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderAvatar(u, 48)}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${escapeHtml((u.firstName || '') + ' ' + (u.lastName || ''))}</div>
+                  <div class="text-xs font-semibold" style="color: var(--accent);">${escapeHtml(u.caste || '')}</div>
+                  <div class="text-xs truncate" style="color: var(--muted);">${escapeHtml(u.village || '')}, ${escapeHtml(u.country || '')}</div>
+                  ${age !== null ? `<div class="text-xs" style="color: var(--muted);">Alter: ${age} Jahre</div>` : ''}
+                </div>
+              </div>
+              ${!isMe ? `
+                <div class="flex items-center gap-2">
+                  <button type="button" class="btn ${isFollowing ? 'btn-secondary' : 'btn-primary'} follow-toggle-btn flex-1" data-email="${escapeHtml(u.email)}" style="padding: 0.4rem 0.65rem; font-size: 0.8rem;">
+                    ${isFollowing ? '✓ Gefolgt' : '+ Folgen'}
+                  </button>
+                  <button type="button" class="btn btn-secondary dm-open-btn flex-1" data-email="${escapeHtml(u.email)}" style="padding: 0.4rem 0.65rem; font-size: 0.8rem;">Schreiben</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.follow-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!me) return;
+            const targetEmail = (btn.dataset.email || '').toLowerCase();
+            if (!Array.isArray(me.following)) me.following = [];
+            const idx = me.following.findIndex((e) => String(e).toLowerCase() === targetEmail);
+            if (idx >= 0) {
+              me.following.splice(idx, 1);
+              showToast('Entfolgt');
+            } else {
+              me.following.push(targetEmail);
+              showToast('Zur Freunde-Liste hinzugefügt');
+            }
+            const userIdx = state.users.findIndex((u) => (u.email || '').toLowerCase() === (me.email || '').toLowerCase());
+            if (userIdx >= 0) state.users[userIdx].following = [...me.following];
+            setSessionUser(me);
+            await cloudSaveUser(me);
+            renderProfiles();
+          });
+        });
+
+        grid.querySelectorAll('.dm-open-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openPrivateChat(btn.dataset.email));
+        });
+      }
+    }
+
+    function renderAll() {
+      const gate = document.getElementById('accessGate');
+      const session = getSessionUser();
+      const fullName = session ? `${session.firstName || ''} ${session.lastName || ''}`.trim() : '';
+
+      if (!session || isBanned(session.email, fullName)) {
+        if (gate) gate.classList.remove('hidden');
+        renderHeader();
+        return;
+      }
+
+      if (gate) gate.classList.add('hidden');
+      renderHeader();
+      renderFeed();
+      renderChat();
+      renderProfiles();
+      if (adminUnlocked) renderAdminLists();
+    }
+
+    function renderAdminLists() {
+      const me = getCurrentUserRecord();
+      const perms = getAdminPermissions(me);
+
+      // Admin-Tab-Sichtbarkeit je nach Rolle
+      const usersTabBtn = document.querySelector('[data-admin-tab="users"]');
+      const manageTabBtn = document.querySelector('[data-admin-tab="manage"]');
+      if (usersTabBtn) usersTabBtn.classList.toggle('hidden', !perms.banUsers && !perms.manageCoAdmins);
+      if (manageTabBtn) manageTabBtn.classList.toggle('hidden', !perms.deletePosts && !perms.clearChat && !perms.manageSecurity);
+
+      // Sicherheits-Box nur für Haupt-Admin
+      const securityBox = document.getElementById('saveSecurityBtn')?.closest('.surface-2');
+      if (securityBox) securityBox.classList.toggle('hidden', !perms.manageSecurity);
+
+      // Chat-leeren-Button nur mit Recht
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      if (clearChatBtn) clearChatBtn.closest('div')?.classList.toggle('hidden', !perms.clearChat);
+
+      // 1. Gebannte Nutzer
+      const bannedBox = document.getElementById('bannedList');
+      if (bannedBox) {
+        if (!perms.banUsers) {
+          bannedBox.innerHTML = `<div class="text-xs" style="color: var(--muted);">Keine Berechtigung zum Bannen.</div>`;
+        } else if (!state.banned.length) {
+          bannedBox.innerHTML = `<div class="text-xs" style="color: var(--muted);">Aktuell keine gebannten Nutzer.</div>`;
+        } else {
+          bannedBox.innerHTML = state.banned.map((b, idx) => `
+            <div class="surface-2 p-2.5 flex items-center justify-between gap-2 text-sm">
+              <span class="truncate">${escapeHtml(b)}</span>
+              <button type="button" class="btn btn-secondary unban-btn shrink-0" data-idx="${idx}" style="padding: 0.3rem 0.6rem; font-size: 0.78rem;">Entbannen</button>
+            </div>
+          `).join('');
+          bannedBox.querySelectorAll('.unban-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const i = Number(btn.dataset.idx);
+              state.banned.splice(i, 1);
+              await cloudSaveConfig();
+              renderAdminLists();
+              showToast('Entbannt');
+            });
+          });
+        }
+      }
+
+      // 2. Registrierte Nutzer + Co-Admin-Rechte (nur Haupt-Admin)
+      const usersBox = document.getElementById('registeredUsersList');
+      if (usersBox) {
+        if (!state.users.length) {
+          usersBox.innerHTML = `<div class="text-xs" style="color: var(--muted);">Keine registrierten Mitglieder.</div>`;
+        } else {
+          usersBox.innerHTML = `<div class="font-semibold text-xs mb-1" style="color: var(--muted);">Registrierte Mitglieder & Co-Admins</div>` + state.users.map((u) => {
+            const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email;
+            const age = calcAge(u.birthdate);
+            const banned = isBanned(u.email, fullName);
+            const emailLower = (u.email || '').trim().toLowerCase();
+            const isOwner = emailLower === SUPPORT_EMAIL.toLowerCase();
+            const co = state.coAdmins.find((c) => (c.email || '').trim().toLowerCase() === emailLower);
+            const p = co?.permissions || { deletePosts: false, banUsers: false, clearChat: false, writeGroupChat: false };
+
+            return `
+              <div class="surface-2 p-3 space-y-2 text-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-semibold truncate">
+                      ${escapeHtml(fullName)}
+                      ${isOwner ? '<span class="text-xs px-1.5 py-0.5 rounded ml-1" style="background: var(--surface);">Admin</span>' : ''}
+                      ${co ? '<span class="text-xs px-1.5 py-0.5 rounded ml-1" style="background: var(--surface);">Co-Admin</span>' : ''}
+                      ${banned ? '<span class="text-xs ml-1" style="color: var(--danger);">(Gebannt)</span>' : ''}
+                    </div>
+                    <div class="text-xs truncate" style="color: var(--muted);">${escapeHtml(u.email)} • ${escapeHtml(u.caste || '')} • ${escapeHtml(u.village || '')}, ${escapeHtml(u.country || '')}${age !== null ? ` • ${age} J.` : ''}</div>
+                  </div>
+                  ${perms.banUsers && !banned && !isOwner ? `<button type="button" class="btn btn-danger quick-ban-btn shrink-0" data-email="${escapeHtml(u.email)}" style="padding: 0.3rem 0.6rem; font-size: 0.78rem;">Bannen</button>` : ''}
+                </div>
+                ${perms.manageCoAdmins && !isOwner ? `
+                  <div class="pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--border);">
+                    <div class="flex flex-wrap items-center gap-3">
+                      <label class="inline-flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" class="co-perm-del" data-email="${escapeHtml(emailLower)}" ${p.deletePosts ? 'checked' : ''} />
+                        Beiträge löschen
+                      </label>
+                      <label class="inline-flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" class="co-perm-ban" data-email="${escapeHtml(emailLower)}" ${p.banUsers ? 'checked' : ''} />
+                        Nutzer bannen
+                      </label>
+                      <label class="inline-flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" class="co-perm-clear" data-email="${escapeHtml(emailLower)}" ${p.clearChat ? 'checked' : ''} />
+                        Chat leeren
+                      </label>
+                      <label class="inline-flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" class="co-perm-write" data-email="${escapeHtml(emailLower)}" ${p.writeGroupChat ? 'checked' : ''} />
+                        Gemeinschafts-Chat schreiben
+                      </label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" class="btn btn-primary save-coadmin-btn" data-email="${escapeHtml(emailLower)}" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">
+                        ${co ? 'Rechte speichern' : 'Zum Co-Admin'}
+                      </button>
+                      ${co ? `<button type="button" class="btn btn-secondary remove-coadmin-btn" data-email="${escapeHtml(emailLower)}" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">Entfernen</button>` : ''}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          usersBox.querySelectorAll('.quick-ban-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const email = btn.dataset.email;
+              if (email && !state.banned.includes(email)) {
+                state.banned.push(email);
+                await cloudSaveConfig();
+                renderAdminLists();
+                showToast('Mitglied gebannt');
+              }
+            });
+          });
+
+          usersBox.querySelectorAll('.save-coadmin-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const email = (btn.dataset.email || '').toLowerCase();
+              const delChecked = usersBox.querySelector(`.co-perm-del[data-email="${email}"]`)?.checked || false;
+              const banChecked = usersBox.querySelector(`.co-perm-ban[data-email="${email}"]`)?.checked || false;
+              const clearChecked = usersBox.querySelector(`.co-perm-clear[data-email="${email}"]`)?.checked || false;
+              const writeChecked = usersBox.querySelector(`.co-perm-write[data-email="${email}"]`)?.checked || false;
+
+              const idx = state.coAdmins.findIndex((c) => (c.email || '').toLowerCase() === email);
+              const record = {
+                email,
+                permissions: {
+                  deletePosts: delChecked,
+                  banUsers: banChecked,
+                  clearChat: clearChecked,
+                  writeGroupChat: writeChecked
+                }
+              };
+              if (idx >= 0) state.coAdmins[idx] = record;
+              else state.coAdmins.push(record);
+
+              await cloudSaveConfig();
+              renderAdminLists();
+              renderHeader();
+              showToast('Co-Admin-Rechte gespeichert');
+            });
+          });
+
+          usersBox.querySelectorAll('.remove-coadmin-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const email = (btn.dataset.email || '').toLowerCase();
+              state.coAdmins = state.coAdmins.filter((c) => (c.email || '').toLowerCase() !== email);
+              await cloudSaveConfig();
+              renderAdminLists();
+              renderHeader();
+              showToast('Co-Admin entfernt');
+            });
+          });
+        }
+      }
+
+      // 3. Beiträge verwalten / löschen
+      const itemsBox = document.getElementById('adminItemsList');
+      if (itemsBox) {
+        if (!perms.deletePosts) {
+          itemsBox.innerHTML = `<div class="text-xs" style="color: var(--muted);">Keine Berechtigung zum Löschen von Beiträgen.</div>`;
+        } else if (!state.items.length) {
+          itemsBox.innerHTML = `<div class="text-xs" style="color: var(--muted);">Keine Beiträge vorhanden.</div>`;
+        } else {
+          itemsBox.innerHTML = state.items.map((it) => `
+            <div class="surface-2 p-2.5 flex items-center justify-between gap-2 text-sm">
+              <div class="min-w-0">
+                <div class="font-semibold truncate">${escapeHtml(it.title)}</div>
+                <div class="text-xs" style="color: var(--muted);">${escapeHtml(it.type)} • ${escapeHtml(it.createdAt || '')}</div>
+              </div>
+              <button type="button" class="btn btn-danger del-item-btn shrink-0" data-id="${escapeHtml(it.id)}" style="padding: 0.3rem 0.6rem; font-size: 0.78rem;">Löschen</button>
+            </div>
+          `).join('');
+          itemsBox.querySelectorAll('.del-item-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.dataset.id;
+              state.items = state.items.filter((x) => x.id !== id);
+              await cloudDeleteItem(id);
+              renderFeed();
+              renderAdminLists();
+              showToast('Beitrag gelöscht');
+            });
+          });
+        }
+      }
+    }
+
+    // Einstellungen-Logik
+    function openSettingsMenu() {
+      document.getElementById('settingsTitle').textContent = 'Einstellungen';
+      document.getElementById('settingsMenu').classList.remove('hidden');
+      document.getElementById('settingsDetail').classList.add('hidden');
+    }
+
+    function openSettingDetail(type) {
+      const menu = document.getElementById('settingsMenu');
+      const detail = document.getElementById('settingsDetail');
+      const body = document.getElementById('settingsDetailBody');
+      const title = document.getElementById('settingsTitle');
+      const me = getCurrentUserRecord();
+
+      menu.classList.add('hidden');
+      detail.classList.remove('hidden');
+
+      if (type === 'profile') {
+        title.textContent = 'Einstellungen – Profil';
+        body.innerHTML = `
+          <div class="surface-2 p-3 text-sm space-y-1">
+            <div><strong>Name:</strong> ${escapeHtml((me?.firstName || '') + ' ' + (me?.lastName || ''))}</div>
+            <div><strong>E-Mail:</strong> ${escapeHtml(me?.email || '')}</div>
+            <div><strong>Herkunft:</strong> ${escapeHtml(me?.village || '')}, ${escapeHtml(me?.country || '')}</div>
+            <div><strong>Kaste:</strong> ${escapeHtml(me?.caste || '')}</div>
+          </div>
+          <label class="block text-xs font-semibold">Eigene Notiz / Bio</label>
+          <textarea id="bioNoteInput" rows="3" class="field">${escapeHtml(state.settingsNotes.bio || '')}</textarea>
+          <button id="saveBioBtn" class="btn btn-primary">Speichern</button>
+        `;
+        document.getElementById('saveBioBtn').addEventListener('click', () => {
+          state.settingsNotes.bio = document.getElementById('bioNoteInput').value;
+          showToast('Profil-Notiz gespeichert');
+        });
+      } else if (type === 'contact') {
+        title.textContent = 'Einstellungen – Kontakt';
+        body.innerHTML = `
+          <div class="surface-2 p-3 text-sm space-y-2">
+            <div><strong>Kontakt-E-Mail:</strong> ${SUPPORT_EMAIL}</div>
+            <a href="mailto:${SUPPORT_EMAIL}?subject=Kontakt%20Gemeinschaft" class="btn btn-primary inline-flex">E-Mail an Kontakt öffnen</a>
+          </div>
+        `;
+      } else if (type === 'support') {
+        title.textContent = 'Einstellungen – Support';
+        body.innerHTML = `
+          <div class="text-xs" style="color: var(--muted);">Support-Adresse: <strong>${SUPPORT_EMAIL}</strong></div>
+          <textarea id="supportText" rows="5" class="field" placeholder="Schreibe hier dein Anliegen...">${escapeHtml(state.settingsNotes.support || '')}</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="saveSupportBtn" class="btn btn-secondary">Speichern</button>
+            <a id="sendSupportMail" class="btn btn-primary" href="mailto:${SUPPORT_EMAIL}?subject=Support-Anfrage&body=${encodeURIComponent(state.settingsNotes.support || '')}">Per E-Mail senden</a>
+          </div>
+        `;
+        const ta = document.getElementById('supportText');
+        const mailLink = document.getElementById('sendSupportMail');
+        ta.addEventListener('input', () => {
+          mailLink.href = `mailto:${SUPPORT_EMAIL}?subject=Support-Anfrage&body=${encodeURIComponent(ta.value)}`;
+        });
+        document.getElementById('saveSupportBtn').addEventListener('click', () => {
+          state.settingsNotes.support = ta.value;
+          showToast('Support-Text gespeichert');
+        });
+      } else if (type === 'feedback') {
+        title.textContent = 'Einstellungen – Feedback';
+        body.innerHTML = `
+          <textarea id="feedbackText" rows="4" class="field" placeholder="Dein Feedback...">${escapeHtml(state.settingsNotes.feedback || '')}</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="saveFeedbackBtn" class="btn btn-secondary">Speichern</button>
+            <a id="sendFeedbackMail" class="btn btn-primary" href="mailto:${SUPPORT_EMAIL}?subject=Feedback&body=${encodeURIComponent(state.settingsNotes.feedback || '')}">Per E-Mail senden</a>
+          </div>
+        `;
+        const ta = document.getElementById('feedbackText');
+        const mailLink = document.getElementById('sendFeedbackMail');
+        ta.addEventListener('input', () => {
+          mailLink.href = `mailto:${SUPPORT_EMAIL}?subject=Feedback&body=${encodeURIComponent(ta.value)}`;
+        });
+        document.getElementById('saveFeedbackBtn').addEventListener('click', () => {
+          state.settingsNotes.feedback = ta.value;
+          showToast('Feedback gespeichert');
+        });
+      }
+    }
+
+    // Events
+    document.addEventListener('DOMContentLoaded', () => {
+      initCloud();
+
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+      });
+
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        setSessionUser(null);
+        renderAll();
+        showToast('Abgemeldet');
+      });
+
+      document.querySelectorAll('nav .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('nav .tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          ['feed', 'chat', 'profiles'].forEach((t) => {
+            document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+          });
+        });
+      });
+
+      document.getElementById('feedFilter')?.addEventListener('change', renderFeed);
+
+      // Login-Formular (#gateForm) + Hinweis-Modal nach dem Login
+      const warningModal = document.getElementById('welcomeWarningModal');
+      const gateForm = document.getElementById('gateForm');
+      const gateStatus = document.getElementById('gateStatus');
+
+      gateForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (gateStatus) gateStatus.textContent = '';
+
+        const firstName = document.getElementById('gateFirstName')?.value.trim() || '';
+        const lastName = document.getElementById('gateLastName')?.value.trim() || '';
+        const email = document.getElementById('gateEmail')?.value.trim().toLowerCase() || '';
+        const birthdate = document.getElementById('gateBirthdate')?.value || '';
+        const village = document.getElementById('gateVillage')?.value.trim() || '';
+        const country = document.getElementById('gateCountry')?.value.trim() || '';
+        const caste = document.getElementById('gateCaste')?.value || '';
+        const code = document.getElementById('gateCode')?.value.trim() || '';
+
+        const age = calcAge(birthdate);
+        if (age === null || age < 12) {
+          if (gateStatus) gateStatus.textContent = 'Nutzung erst ab 12 Jahren erlaubt.';
+          return;
+        }
+
+        const fullName = `${firstName} ${lastName}`.trim();
+        if (isBanned(email, fullName)) {
+          if (gateStatus) gateStatus.textContent = 'Dieser Zugang wurde verbannt.';
+          return;
+        }
+
+        const isAdminEmail = email === SUPPORT_EMAIL.toLowerCase();
+        if (!isAdminEmail && code !== state.inviteCode) {
+          if (gateStatus) gateStatus.textContent = 'Ungültiger Zugangscode.';
+          return;
+        }
+
+        const existing = state.users.find((u) => (u.email || '').toLowerCase() === email);
+        const userRecord = {
+          firstName,
+          lastName,
+          email,
+          birthdate,
+          village,
+          country,
+          caste,
+          avatar: existing?.avatar || '',
+          following: Array.isArray(existing?.following) ? existing.following : []
+        };
+
+        const idx = state.users.findIndex((u) => (u.email || '').toLowerCase() === email);
+        if (idx >= 0) state.users[idx] = { ...state.users[idx], ...userRecord };
+        else state.users.push(userRecord);
+
+        setSessionUser(userRecord);
+        await cloudSaveUser(userRecord);
+        renderAll();
+        warningModal?.classList.remove('hidden');
+      });
+
+      document.getElementById('warningLogoutBtn')?.addEventListener('click', () => {
+        warningModal?.classList.add('hidden');
+        setSessionUser(null);
+        renderAll();
+        showToast('Ausgeloggt');
+      });
+
+      document.getElementById('warningAcceptBtn')?.addEventListener('click', () => {
+        warningModal?.classList.add('hidden');
+        showToast('Willkommen in der Gemeinschaft');
+      });
+
+      // Chat-Wechsel & Senden
+      document.getElementById('chatTargetSelect')?.addEventListener('change', (e) => {
+        activeChatPartner = e.target.value || 'group';
+        renderChat();
+      });
+
+      document.getElementById('chatForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const me = getCurrentUserRecord();
+        const input = document.getElementById('chatInput');
+        const text = input?.value.trim() || '';
+        if (!me || !text) return;
+
+        const isPrivate = activeChatPartner !== 'group';
+        if (!isPrivate && !getAdminPermissions(me).writeGroupChat) {
+          showToast('Nur der Admin darf im Gemeinschafts-Chat schreiben');
+          return;
+        }
+
+        const msg = {
+          id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          authorEmail: me.email,
+          authorName: `${me.firstName || ''} ${me.lastName || ''}`.trim() || me.email,
+          authorCaste: me.caste || 'MITGLIED',
+          text,
+          time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+          createdAtTs: Date.now(),
+          isPrivate,
+          threadId: isPrivate ? getDmThreadId(me.email, activeChatPartner) : 'group'
+        };
+
+        state.messages.push(msg);
+        await cloudAddMessage(msg);
+        if (input) input.value = '';
+        renderChat();
+      });
+
+      // Freunde-Filter im Profile-Tab
+      document.getElementById('filterAllProfilesBtn')?.addEventListener('click', () => {
+        profileFilterMode = 'all';
+        renderProfiles();
+      });
+      document.getElementById('filterFriendsBtn')?.addEventListener('click', () => {
+        profileFilterMode = 'friends';
+        renderProfiles();
+      });
+      document.getElementById('profileSearchInput')?.addEventListener('input', renderProfiles);
+      // Einstellungen-Modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn')?.addEventListener('click', () => {
+        openSettingsMenu();
+        settingsModal?.classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsBtn')?.addEventListener('click', () => {
+        settingsModal?.classList.add('hidden');
+      });
+      document.getElementById('settingsBackBtn')?.addEventListener('click', openSettingsMenu);
+      document.querySelectorAll('#settingsMenu [data-setting]').forEach((btn) => {
+        btn.addEventListener('click', () => openSettingDetail(btn.dataset.setting));
+      });
+
+      // Admin-Modal
+      const adminModal = document.getElementById('adminModal');
+      const adminLoginBox = document.getElementById('adminLoginBox');
+      const adminPanel = document.getElementById('adminPanel');
+
+      document.getElementById('openAdminBtn')?.addEventListener('click', () => {
+        adminModal?.classList.remove('hidden');
+        if (adminUnlocked) {
+          adminLoginBox?.classList.add('hidden');
+          adminPanel?.classList.remove('hidden');
+          renderAdminLists();
+        } else {
+          adminLoginBox?.classList.remove('hidden');
+          adminPanel?.classList.add('hidden');
+        }
+      });
+      document.getElementById('closeAdminBtn')?.addEventListener('click', () => {
+        adminModal?.classList.add('hidden');
+      });
+      document.getElementById('adminPinSubmit')?.addEventListener('click', () => {
+        const pin = document.getElementById('adminPinInput')?.value.trim() || '';
+        const err = document.getElementById('adminPinError');
+        if (pin === state.adminPin) {
+          adminUnlocked = true;
+          if (err) err.textContent = '';
+          adminLoginBox?.classList.add('hidden');
+          adminPanel?.classList.remove('hidden');
+          renderAdminLists();
+        } else if (err) {
+          err.textContent = 'Falsche Admin-PIN.';
+        }
+      });
+
+      // Admin-Tabs
+      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.adminTab;
+          document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('[data-admin-panel]').forEach((p) => {
+            p.classList.toggle('hidden', p.dataset.adminPanel !== tab);
+          });
+        });
+      });
+
+      // Admin-Beitrag Typ-Buttons & Formular
+      const postType = document.getElementById('postType');
+      document.querySelectorAll('.post-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+          if (postType) postType.value = type;
+          document.querySelectorAll('.post-type-btn').forEach((b) => {
+            const active = b.dataset.type === type;
+            b.classList.toggle('btn-primary', active);
+            b.classList.toggle('btn-secondary', !active);
+          });
+          document.getElementById('postImageWrap')?.classList.toggle('hidden', type !== 'image');
+          document.getElementById('postVideoWrap')?.classList.toggle('hidden', type !== 'video');
+        });
+      });
+
+      document.getElementById('adminPostForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const me = getCurrentUserRecord();
+        const type = postType?.value || 'text';
+        const title = document.getElementById('postTitle')?.value.trim() || '';
+        const content = document.getElementById('postContent')?.value.trim() || '';
+        let media = '';
+
+        if (type === 'image') {
+          const file = document.getElementById('postImageFile')?.files?.[0];
+          const url = document.getElementById('postImageUrl')?.value.trim() || '';
+          media = file ? await fileToDataUrl(file) : url;
+        } else if (type === 'video') {
+          media = document.getElementById('postVideoUrl')?.value.trim() || '';
+        }
+
+        const item = {
+          id: String(Date.now()),
+          type,
+          title,
+          content,
+          media,
+          authorEmail: me?.email || SUPPORT_EMAIL,
+          authorName: 'Admin',
+          createdAt: new Date().toLocaleDateString('de-DE'),
+          createdAtTs: Date.now()
+        };
+        state.items.unshift(item);
+        await cloudAddItem(item);
+        renderFeed();
+        renderAdminLists();
+        e.target.reset();
+        showToast('Beitrag veröffentlicht');
+      });
+
+      // Mitglieder-Upload im Beiträge-Tab
+      const memberPostForm = document.getElementById('memberPostForm');
+      const memberPostType = document.getElementById('memberPostType');
+      const setMemberPostType = (type) => {
+        if (!memberPostType) return;
+        memberPostType.value = type;
+        document.querySelectorAll('.member-type-btn').forEach((b) => {
+          const isActive = b.dataset.type === type;
+          b.classList.toggle('btn-primary', isActive);
+          b.classList.toggle('btn-secondary', !isActive);
+        });
+        document.getElementById('memberImageWrap')?.classList.toggle('hidden', type !== 'image');
+        document.getElementById('memberVideoWrap')?.classList.toggle('hidden', type !== 'video');
+      };
+
+      document.getElementById('toggleMemberPostBtn')?.addEventListener('click', () => {
+        memberPostForm?.classList.toggle('hidden');
+      });
+      document.getElementById('closeMemberPostBtn')?.addEventListener('click', () => {
+        memberPostForm?.classList.add('hidden');
+      });
+      document.querySelectorAll('.member-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMemberPostType(btn.dataset.type));
+      });
+
+      memberPostForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const me = getCurrentUserRecord();
+        if (!me) {
+          showToast('Bitte zuerst einloggen');
+          return;
+        }
+        const type = memberPostType.value;
+        const title = document.getElementById('memberPostTitle').value.trim();
+        const content = document.getElementById('memberPostContent').value.trim();
+        let media = '';
+
+        if (type === 'image') {
+          const file = document.getElementById('memberImageFile').files?.[0];
+          const url = document.getElementById('memberImageUrl').value.trim();
+          if (file && file.size > 750 * 1024) {
+            showToast('Bild ist zu groß (max. 750 KB) – nutze lieber einen Link.');
+            return;
+          }
+          media = file ? await fileToDataUrl(file) : url;
+        } else if (type === 'video') {
+          const file = document.getElementById('memberVideoFile').files?.[0];
+          const url = document.getElementById('memberVideoUrl').value.trim();
+          if (file) {
+            if (file.size > 700 * 1024) {
+              showToast('Video-Datei ist zu groß für Direkt-Upload (max. 700 KB) – bitte Link nutzen.');
+              return;
+            }
+            media = await fileToDataUrl(file);
+          } else {
+            media = url;
+          }
+        }
+
+        const item = {
+          id: String(Date.now()),
+          type,
+          title,
+          content,
+          media,
+          authorEmail: me.email,
+          authorName: `${me.firstName || ''} ${me.lastName || ''}`.trim() || me.email,
+          createdAt: new Date().toLocaleDateString('de-DE'),
+          createdAtTs: Date.now()
+        };
+        state.items.unshift(item);
+        await cloudAddItem(item);
+        renderFeed();
+        if (adminUnlocked) renderAdminLists();
+        e.target.reset();
+        setMemberPostType('text');
+        memberPostForm.classList.add('hidden');
+        showToast('Beitrag veröffentlicht');
+      });
+
+      document.getElementById('banForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const perms = getAdminPermissions(getCurrentUserRecord());
+        if (!perms.banUsers) {
+          showToast('Keine Berechtigung zum Bannen');
+          return;
+        }
+        const input = document.getElementById('banIdentity');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!state.banned.includes(val)) state.banned.push(val);
+        input.value = '';
+        await cloudSaveConfig();
+        renderAdminLists();
+        showToast('Gebannt');
+      });
+
+      document.getElementById('saveSecurityBtn')?.addEventListener('click', async () => {
+        const perms = getAdminPermissions(getCurrentUserRecord());
+        if (!perms.manageSecurity) {
+          showToast('Nur der Haupt-Admin darf Sicherheit ändern');
+          return;
+        }
+        const code = document.getElementById('newInviteCode').value.trim();
+        const pin = document.getElementById('newAdminPin').value.trim();
+        if (code) state.inviteCode = code;
+        if (pin) state.adminPin = pin;
+        await cloudSaveConfig();
+        showToast('Sicherheit aktualisiert');
+      });
+
+      document.getElementById('clearChatBtn')?.addEventListener('click', async () => {
+        const perms = getAdminPermissions(getCurrentUserRecord());
+        if (!perms.clearChat) {
+          showToast('Keine Berechtigung zum Leeren des Chats');
+          return;
+        }
+        await cloudClearMessages();
+        state.messages = [];
+        renderChat();
+        showToast('Chat geleert');
+      });
+    });
+  </script>
+</body>
+</html>
