@@ -624,7 +624,52 @@
       </div>
     </div>
   </div>
+<!-- Profilbild-Editor Modal (Zuschneiden / Position / Zoom) -->
+  <div id="avatarCropModal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4" style="max-width: 420px;">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Profilbild anpassen</h2>
+        <button type="button" id="closeAvatarCropBtn" class="btn btn-secondary">✕</button>
+      </div>
 
+      <p class="text-xs" style="color: var(--muted);">
+        Ziehe das Bild mit der Maus oder nutze die Regler für Zoom und Position.
+      </p>
+
+      <div class="flex justify-center">
+        <canvas id="avatarCropCanvas" width="240" height="240"
+          class="rounded-full border-2 cursor-grab active:cursor-grabbing"
+          style="border-color: var(--accent); background: var(--surface-2); touch-action: none;"></canvas>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>Zoom</span>
+            <span id="cropZoomVal">100%</span>
+          </div>
+          <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>Links / Rechts</span>
+          </div>
+          <input id="cropX" type="range" min="-150" max="150" step="1" value="0" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>Hoch / Runter</span>
+          </div>
+          <input id="cropY" type="range" min="-150" max="150" step="1" value="0" class="w-full" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="resetAvatarCropBtn" class="btn btn-secondary">Zurücksetzen</button>
+        <button type="button" id="saveAvatarCropBtn" class="btn btn-primary flex-1">Speichern</button>
+      </div>
+    </div>
+  </div>
   <!-- Einstellungen-Modal (zuerst Optionsliste) -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card space-y-4">
@@ -1325,7 +1370,7 @@ await setPersistence(auth, browserLocalPersistence);
 
       if (banner && me) {
         const age = calcAge(me.birthdate);
-        banner.innerHTML = `
+banner.innerHTML = `
           <div class="flex items-center gap-3">
             ${renderAvatar(me, 60)}
             <div>
@@ -1344,6 +1389,106 @@ await setPersistence(auth, browserLocalPersistence);
           </div>
         `;
 
+        const openAvatarEditor = (srcDataUrl) => {
+          const modal = document.getElementById('avatarCropModal');
+          const canvas = document.getElementById('avatarCropCanvas');
+          const zoomInput = document.getElementById('cropZoom');
+          const xInput = document.getElementById('cropX');
+          const yInput = document.getElementById('cropY');
+          const zoomVal = document.getElementById('cropZoomVal');
+          const closeBtn = document.getElementById('closeAvatarCropBtn');
+          const resetBtn = document.getElementById('resetAvatarCropBtn');
+          const saveBtn = document.getElementById('saveAvatarCropBtn');
+          if (!modal || !canvas) return;
+
+          const ctx = canvas.getContext('2d');
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+
+          const draw = () => {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            if (!img.naturalWidth) return;
+
+            const zoom = parseFloat(zoomInput.value) || 1;
+            const offsetX = parseFloat(xInput.value) || 0;
+            const offsetY = parseFloat(yInput.value) || 0;
+            if (zoomVal) zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+
+            const baseScale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+            const scale = baseScale * zoom;
+            const drawW = img.naturalWidth * scale;
+            const drawH = img.naturalHeight * scale;
+            const dx = (w - drawW) / 2 + offsetX;
+            const dy = (h - drawH) / 2 + offsetY;
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+          };
+
+          zoomInput.value = '1';
+          xInput.value = '0';
+          yInput.value = '0';
+          img.onload = draw;
+          img.src = srcDataUrl;
+          modal.classList.remove('hidden');
+
+          zoomInput.oninput = draw;
+          xInput.oninput = draw;
+          yInput.oninput = draw;
+
+          resetBtn.onclick = () => {
+            zoomInput.value = '1';
+            xInput.value = '0';
+            yInput.value = '0';
+            draw();
+          };
+
+          let dragging = false;
+          let startX = 0;
+          let startY = 0;
+          let origX = 0;
+          let origY = 0;
+
+          canvas.onpointerdown = (ev) => {
+            dragging = true;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            origX = parseFloat(xInput.value) || 0;
+            origY = parseFloat(yInput.value) || 0;
+            canvas.setPointerCapture(ev.pointerId);
+          };
+          canvas.onpointermove = (ev) => {
+            if (!dragging) return;
+            const nextX = Math.max(-150, Math.min(150, origX + (ev.clientX - startX)));
+            const nextY = Math.max(-150, Math.min(150, origY + (ev.clientY - startY)));
+            xInput.value = String(Math.round(nextX));
+            yInput.value = String(Math.round(nextY));
+            draw();
+          };
+          canvas.onpointerup = () => { dragging = false; };
+          canvas.onpointercancel = () => { dragging = false; };
+
+          closeBtn.onclick = () => modal.classList.add('hidden');
+
+          saveBtn.onclick = async () => {
+            try {
+              const finalUrl = canvas.toDataURL('image/jpeg', 0.85);
+              me.avatar = finalUrl;
+              const idx = state.users.findIndex((u) => (u.email || '').toLowerCase() === (me.email || '').toLowerCase());
+              if (idx >= 0) state.users[idx].avatar = finalUrl;
+              else state.users.push(me);
+              setSessionUser(me);
+              await cloudSaveUser(me);
+              modal.classList.add('hidden');
+              renderProfiles();
+              renderChat();
+              showToast('Profilbild gespeichert');
+            } catch {
+              showToast('Bild konnte nicht gespeichert werden');
+            }
+          };
+        };
+
         const avatarInput = document.getElementById('myAvatarInput');
         if (avatarInput) {
           avatarInput.addEventListener('change', async (e) => {
@@ -1351,18 +1496,11 @@ await setPersistence(auth, browserLocalPersistence);
             if (!file) return;
             try {
               const dataUrl = await fileToDataUrl(file);
-              me.avatar = dataUrl;
-              const idx = state.users.findIndex((u) => u.email.toLowerCase() === me.email.toLowerCase());
-              if (idx >= 0) state.users[idx].avatar = dataUrl;
-              else state.users.push(me);
-              setSessionUser(me);
-              await cloudSaveUser(me);
-              renderProfiles();
-              renderChat();
-              showToast('Profilbild gespeichert');
+              openAvatarEditor(dataUrl);
             } catch {
               showToast('Bild konnte nicht geladen werden');
             }
+            e.target.value = '';
           });
         }
 
