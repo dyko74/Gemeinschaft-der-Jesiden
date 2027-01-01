@@ -1870,12 +1870,13 @@ try {
         warningModal?.classList.remove('hidden');
       });
 
-      document.getElementById('warningLogoutBtn')?.addEventListener('click', () => {
-        warningModal?.classList.add('hidden');
-        setSessionUser(null);
-        renderAll();
-        showToast('Ausgeloggt');
-      });
+ document.getElementById('warningLogoutBtn')?.addEventListener('click', async () => {
+  if (auth) await signOut(auth);
+  warningModal?.classList.add('hidden');
+  setSessionUser(null);
+  renderAll();
+  showToast('Ausgeloggt');
+});
 
       document.getElementById('warningAcceptBtn')?.addEventListener('click', () => {
         warningModal?.classList.add('hidden');
