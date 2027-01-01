@@ -518,40 +518,45 @@
     </section>
   </main>
 
-  <!-- Login / Zugangs-Gate -->
+<!-- Login / Zugangs-Gate (4-Schritte-Wizard) -->
   <div id="accessGate" class="modal-backdrop">
-    <div class="modal-card space-y-4">
-      <div>
-        <h2 class="text-xl font-bold">Mitglieder-Anmeldung</h2>
-        <p class="text-sm mt-1" style="color: var(--muted);">
-          Bitte fülle deine Angaben aus. Nutzung ab <strong>12 Jahren</strong>.
-        </p>
+    <div class="modal-card space-y-5" style="max-width: 480px;">
+      <!-- Kopfzeile + Fortschrittsbalken -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">Mitglieder-Anmeldung</h2>
+            <p id="gateStepSubtitle" class="text-xs mt-0.5" style="color: var(--muted);">
+              Schritt 1 von 4 – Persönliche Angaben
+            </p>
+          </div>
+          <span id="gateStepBadge" class="text-xs font-bold px-2.5 py-1 rounded-full surface-2 shrink-0">1 / 4</span>
+        </div>
+
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-2);">
+          <div id="gateProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 25%; background: var(--accent);"></div>
+        </div>
       </div>
 
-      <form id="gateForm" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form id="gateForm" class="space-y-4" novalidate>
+        <!-- Schritt 1: Name & Nachname -->
+        <div id="gateStep1" class="gate-step space-y-3">
           <div>
-            <label class="block text-xs font-semibold mb-1">Name *</label>
-            <input id="gateFirstName" type="text" class="field" required />
+            <label class="block text-xs font-semibold mb-1">Vorname *</label>
+            <input id="gateFirstName" type="text" class="field" placeholder="z. B. Ali" required />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Nachname *</label>
-            <input id="gateLastName" type="text" class="field" required />
+            <input id="gateLastName" type="text" class="field" placeholder="z. B. Hasan" required />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">E-Mail *</label>
-            <input id="gateEmail" type="email" class="field" required />
-          </div>
+        <!-- Schritt 2: Geburtsdatum, Dorf, Land -->
+        <div id="gateStep2" class="gate-step hidden space-y-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Geburtsdatum (ab 12 J.) *</label>
             <input id="gateBirthdate" type="date" class="field" required />
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Herkunft – Dorf *</label>
             <input id="gateVillage" type="text" class="field" placeholder="z. B. Lalish / Baadre" required />
@@ -562,7 +567,8 @@
           </div>
         </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Schritt 3: Kaste & Zugangscode -->
+        <div id="gateStep3" class="gate-step hidden space-y-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Kaste *</label>
             <select id="gateCaste" class="field" required>
@@ -575,17 +581,31 @@
           <div>
             <label class="block text-xs font-semibold mb-1">Zugangscode *</label>
             <input id="gateCode" type="password" class="field" placeholder="Einladungscode" required />
+            <p class="text-xs mt-1" style="color: var(--muted);">Den Zugangscode erhältst du von der Gemeinschaftsleitung.</p>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1">Passwort (min. 6 Zeichen) *</label>
-          <input id="gatePassword" type="password" class="field" placeholder="Passwort" minlength="6" required />
+        <!-- Schritt 4: E-Mail & Passwort -->
+        <div id="gateStep4" class="gate-step hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">E-Mail *</label>
+            <input id="gateEmail" type="email" class="field" placeholder="name@beispiel.de" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Passwort (min. 6 Zeichen) *</label>
+            <input id="gatePassword" type="password" class="field" placeholder="Passwort" minlength="6" required />
+          </div>
         </div>
 
-        <p id="gateStatus" class="text-sm font-medium" style="color: var(--danger);"></p>
+        <!-- Status- & Fehlermeldung -->
+        <p id="gateStatus" class="text-sm font-medium min-h-[1.25rem]" style="color: var(--danger);"></p>
 
-        <button type="submit" class="btn btn-primary w-full">Einloggen</button>
+        <!-- Navigation Buttons -->
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="gatePrevBtn" class="btn btn-secondary hidden">← Zurück</button>
+          <button type="button" id="gateNextBtn" class="btn btn-primary flex-1">Weiter →</button>
+          <button type="submit" id="gateSubmitBtn" class="btn btn-primary flex-1 hidden">Einloggen / Registrieren</button>
+        </div>
       </form>
     </div>
   </div>
@@ -1777,14 +1797,111 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
 
       document.getElementById('feedFilter')?.addEventListener('change', renderFeed);
 
-      // Login-Formular (#gateForm) + Hinweis-Modal nach dem Login
+// Login-Formular (#gateForm) als 4-Schritte-Wizard
       const warningModal = document.getElementById('welcomeWarningModal');
       const gateForm = document.getElementById('gateForm');
       const gateStatus = document.getElementById('gateStatus');
+      const gatePrevBtn = document.getElementById('gatePrevBtn');
+      const gateNextBtn = document.getElementById('gateNextBtn');
+      const gateSubmitBtn = document.getElementById('gateSubmitBtn');
+      const gateProgressBar = document.getElementById('gateProgressBar');
+      const gateStepBadge = document.getElementById('gateStepBadge');
+      const gateStepSubtitle = document.getElementById('gateStepSubtitle');
+
+      const stepTitles = [
+        'Schritt 1 von 4 – Persönliche Angaben',
+        'Schritt 2 von 4 – Alter & Herkunft',
+        'Schritt 3 von 4 – Kaste & Zugang',
+        'Schritt 4 von 4 – Konto & Login'
+      ];
+      let currentGateStep = 1;
+
+      function setGateStatus(msg, isSuccess = false) {
+        if (!gateStatus) return;
+        gateStatus.style.color = isSuccess ? '#15803d' : 'var(--danger)';
+        gateStatus.textContent = msg;
+      }
+
+      function showGateStep(step) {
+        currentGateStep = Math.min(4, Math.max(1, step));
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`gateStep${i}`)?.classList.toggle('hidden', i !== currentGateStep);
+        }
+        if (gateProgressBar) gateProgressBar.style.width = `${currentGateStep * 25}%`;
+        if (gateStepBadge) gateStepBadge.textContent = `${currentGateStep} / 4`;
+        if (gateStepSubtitle) gateStepSubtitle.textContent = stepTitles[currentGateStep - 1];
+
+        gatePrevBtn?.classList.toggle('hidden', currentGateStep === 1);
+        gateNextBtn?.classList.toggle('hidden', currentGateStep === 4);
+        gateSubmitBtn?.classList.toggle('hidden', currentGateStep !== 4);
+        setGateStatus('');
+      }
+
+      function validateGateStep(step) {
+        const firstName = document.getElementById('gateFirstName')?.value.trim() || '';
+        const lastName = document.getElementById('gateLastName')?.value.trim() || '';
+        const birthdate = document.getElementById('gateBirthdate')?.value || '';
+        const village = document.getElementById('gateVillage')?.value.trim() || '';
+        const country = document.getElementById('gateCountry')?.value.trim() || '';
+        const caste = document.getElementById('gateCaste')?.value || '';
+        const code = document.getElementById('gateCode')?.value.trim() || '';
+
+        if (step === 1) {
+          if (!firstName || !lastName) {
+            setGateStatus('Bitte gib deinen Vor- und Nachnamen ein.');
+            return false;
+          }
+          return true;
+        }
+        if (step === 2) {
+          const age = calcAge(birthdate);
+          if (!birthdate || age === null || age < 12) {
+            setGateStatus('Nutzung erst ab 12 Jahren erlaubt.');
+            return false;
+          }
+          if (!village || !country) {
+            setGateStatus('Bitte gib Dorf und Land deiner Herkunft an.');
+            return false;
+          }
+          return true;
+        }
+        if (step === 3) {
+          if (!caste) {
+            setGateStatus('Bitte wähle deine Kaste aus.');
+            return false;
+          }
+          if (!code) {
+            setGateStatus('Bitte gib den Zugangscode ein.');
+            return false;
+          }
+          return true;
+        }
+        return true;
+      }
+
+      gateNextBtn?.addEventListener('click', () => {
+        if (validateGateStep(currentGateStep)) {
+          showGateStep(currentGateStep + 1);
+        }
+      });
+
+      gatePrevBtn?.addEventListener('click', () => {
+        showGateStep(currentGateStep - 1);
+      });
+
+      // Enter-Taste springt in Schritt 1–3 sauber zum nächsten Schritt
+      gateForm?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && currentGateStep < 4 && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          gateNextBtn?.click();
+        }
+      });
+
+      showGateStep(1);
 
       gateForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (gateStatus) gateStatus.textContent = '';
+        setGateStatus('');
 
         const firstName = document.getElementById('gateFirstName')?.value.trim() || '';
         const lastName = document.getElementById('gateLastName')?.value.trim() || '';
@@ -1794,26 +1911,27 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
         const country = document.getElementById('gateCountry')?.value.trim() || '';
         const caste = document.getElementById('gateCaste')?.value || '';
         const code = document.getElementById('gateCode')?.value.trim() || '';
-const password = document.getElementById('gatePassword')?.value || '';
+        const password = document.getElementById('gatePassword')?.value || '';
 
-        const age = calcAge(birthdate);
-        if (age === null || age < 12) {
-          if (gateStatus) gateStatus.textContent = 'Nutzung erst ab 12 Jahren erlaubt.';
+        if (!email || password.length < 6) {
+          setGateStatus('Bitte gib eine gültige E-Mail und ein Passwort (min. 6 Zeichen) ein.');
           return;
         }
 
         const fullName = `${firstName} ${lastName}`.trim();
         if (isBanned(email, fullName)) {
-          if (gateStatus) gateStatus.textContent = 'Dieser Zugang wurde verbannt.';
+          setGateStatus('Dieser Zugang wurde verbannt.');
           return;
         }
 
         const isAdminEmail = email === SUPPORT_EMAIL.toLowerCase();
         if (!isAdminEmail && code !== state.inviteCode) {
-          if (gateStatus) gateStatus.textContent = 'Ungültiger Zugangscode.';
+          showGateStep(3);
+          setGateStatus('Ungültiger Zugangscode.');
           return;
         }
-try {
+
+        try {
           let userCredential;
           try {
             userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -1822,10 +1940,7 @@ try {
               userCredential = await createUserWithEmailAndPassword(auth, email, password);
               await sendEmailVerification(userCredential.user);
               await signOut(auth);
-              if (gateStatus) {
-                gateStatus.style.color = '#15803d';
-                gateStatus.textContent = 'Konto erstellt! Bestätigungs-E-Mail gesendet – bitte Link im Postfach klicken und dann einloggen.';
-              }
+              setGateStatus('Konto erstellt! Bestätigungs-E-Mail gesendet – bitte auch im Spam-/Junk-Ordner nachsehen, Link klicken und dann einloggen.', true);
               return;
             }
             throw loginErr;
@@ -1834,21 +1949,18 @@ try {
           if (!userCredential.user.emailVerified) {
             await sendEmailVerification(userCredential.user);
             await signOut(auth);
-            if (gateStatus) {
-              gateStatus.style.color = 'var(--danger)';
-              gateStatus.textContent = 'Bitte zuerst deine E-Mail bestätigen! Link wurde erneut gesendet.';
-            }
+            setGateStatus('Bitte zuerst deine E-Mail bestätigen! Der Link wurde erneut gesendet (prüfe auch den Spam-Ordner).');
             return;
           }
         } catch (err) {
-          if (gateStatus) {
-            gateStatus.style.color = 'var(--danger)';
-            gateStatus.textContent = err.code === 'auth/weak-password'
+          setGateStatus(
+            err.code === 'auth/weak-password'
               ? 'Passwort muss mindestens 6 Zeichen haben.'
-              : (err.code === 'auth/invalid-email' ? 'Bitte gib eine gültige E-Mail-Adresse ein.' : 'Anmeldung fehlgeschlagen.');
-          }
+              : (err.code === 'auth/invalid-email' ? 'Bitte gib eine gültige E-Mail-Adresse ein.' : 'Anmeldung fehlgeschlagen.')
+          );
           return;
         }
+
         const existing = state.users.find((u) => (u.email || '').toLowerCase() === email);
         const userRecord = {
           firstName,
