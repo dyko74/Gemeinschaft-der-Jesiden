@@ -1703,22 +1703,71 @@ await setPersistence(auth, browserLocalPersistence);
       menu.classList.add('hidden');
       detail.classList.remove('hidden');
 
-      if (type === 'profile') {
+if (type === 'profile') {
         title.textContent = 'Einstellungen – Profil';
         body.innerHTML = `
           <div class="surface-2 p-3 text-sm space-y-1">
-            <div><strong>Name:</strong> ${escapeHtml((me?.firstName || '') + ' ' + (me?.lastName || ''))}</div>
             <div><strong>E-Mail:</strong> ${escapeHtml(me?.email || '')}</div>
             <div><strong>Herkunft:</strong> ${escapeHtml(me?.village || '')}, ${escapeHtml(me?.country || '')}</div>
             <div><strong>Kaste:</strong> ${escapeHtml(me?.caste || '')}</div>
           </div>
-          <label class="block text-xs font-semibold">Eigene Notiz / Bio</label>
-          <textarea id="bioNoteInput" rows="3" class="field">${escapeHtml(state.settingsNotes.bio || '')}</textarea>
-          <button id="saveBioBtn" class="btn btn-primary">Speichern</button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Vorname</label>
+              <input id="editFirstName" type="text" class="field" value="${escapeHtml(me?.firstName || '')}" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nachname</label>
+              <input id="editLastName" type="text" class="field" value="${escapeHtml(me?.lastName || '')}" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Geburtsdatum (ab 12 J.)</label>
+            <input id="editBirthdate" type="date" class="field" value="${escapeHtml(me?.birthdate || '')}" required />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Eigene Notiz / Bio</label>
+            <textarea id="bioNoteInput" rows="3" class="field">${escapeHtml(me?.bio ?? state.settingsNotes.bio ?? '')}</textarea>
+          </div>
+
+          <button id="saveProfileBtn" class="btn btn-primary">Änderungen speichern</button>
         `;
-        document.getElementById('saveBioBtn').addEventListener('click', () => {
-          state.settingsNotes.bio = document.getElementById('bioNoteInput').value;
-          showToast('Profil-Notiz gespeichert');
+
+        document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+          if (!me) return;
+          const newFirstName = document.getElementById('editFirstName').value.trim();
+          const newLastName = document.getElementById('editLastName').value.trim();
+          const newBirthdate = document.getElementById('editBirthdate').value;
+          const newBio = document.getElementById('bioNoteInput').value.trim();
+
+          if (!newFirstName || !newLastName) {
+            showToast('Vor- und Nachname dürfen nicht leer sein.');
+            return;
+          }
+
+          const age = calcAge(newBirthdate);
+          if (age === null || age < 12) {
+            showToast('Geburtsdatum ungültig (Nutzung erst ab 12 Jahren).');
+            return;
+          }
+
+          me.firstName = newFirstName;
+          me.lastName = newLastName;
+          me.birthdate = newBirthdate;
+          me.bio = newBio;
+          state.settingsNotes.bio = newBio;
+
+          const idx = state.users.findIndex((u) => (u.email || '').toLowerCase() === (me.email || '').toLowerCase());
+          if (idx >= 0) state.users[idx] = { ...state.users[idx], ...me };
+          else state.users.push(me);
+
+          setSessionUser(me);
+          await cloudSaveUser(me);
+          renderAll();
+          showToast('Profil gespeichert');
         });
       } else if (type === 'contact') {
         title.textContent = 'Einstellungen – Kontakt';
