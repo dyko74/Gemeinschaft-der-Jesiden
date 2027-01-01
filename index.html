@@ -1754,7 +1754,9 @@ await setPersistence(auth, browserLocalPersistence);
         document.body.classList.toggle('dark');
       });
 
-      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+        if (auth) await signOut(auth);
+        document.getElementById('welcomeWarningModal')?.classList.add('hidden');
         setSessionUser(null);
         renderAll();
         showToast('Abgemeldet');
