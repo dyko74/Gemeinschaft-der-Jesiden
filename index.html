@@ -576,7 +576,10 @@
             <label class="block text-xs font-semibold mb-1">Zugangscode *</label>
             <input id="gateCode" type="password" class="field" placeholder="Einladungscode" required />
           </div>
-        </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Passwort (min. 6 Zeichen) *</label>
+            <input id="gatePassword" type="password" class="field" placeholder="Passwort" minlength="6" required />
+          </div>
 
         <p id="gateStatus" class="text-sm font-medium" style="color: var(--danger);"></p>
 
@@ -727,7 +730,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -810,7 +813,7 @@ const app = initializeApp(firebaseConfig);
 
     function getSessionUser() {
       try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
+        const raw = localStorage.getItem(SESSION_KEY);
         if (!raw) return null;
         const u = JSON.parse(raw);
         return u && u.email ? u : null;
@@ -821,8 +824,8 @@ const app = initializeApp(firebaseConfig);
 
     function setSessionUser(user) {
       try {
-        if (user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-        else sessionStorage.removeItem(SESSION_KEY);
+        if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        else localStorage.removeItem(SESSION_KEY);
       } catch {}
     }
 
@@ -870,21 +873,24 @@ const app = initializeApp(firebaseConfig);
         return;
       }
       try {
-        const app = initializeApp(firebaseConfig);
+
         db = getFirestore(app);
         auth = getAuth(app);
-
+await setPersistence(auth, browserLocalPersistence);
+      onAuthStateChanged(auth, (fbUser) => {
+        currentUser = fbUser;
+        if (fbUser && fbUser.email && fbUser.emailVerified) {
+          useCloud = true;
+        }
+        renderAll();
+      });
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
 
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          renderAll();
-          return;
-        }
+
         useCloud = true;
         // 1. Konfig & Banns & Co-Admins
         onSnapshot(
@@ -1784,6 +1790,7 @@ const app = initializeApp(firebaseConfig);
         const country = document.getElementById('gateCountry')?.value.trim() || '';
         const caste = document.getElementById('gateCaste')?.value || '';
         const code = document.getElementById('gateCode')?.value.trim() || '';
+const password = document.getElementById('gatePassword')?.value || '';
 
         const age = calcAge(birthdate);
         if (age === null || age < 12) {
@@ -1802,7 +1809,42 @@ const app = initializeApp(firebaseConfig);
           if (gateStatus) gateStatus.textContent = 'Ungültiger Zugangscode.';
           return;
         }
+try {
+          let userCredential;
+          try {
+            userCredential = await signInWithEmailAndPassword(auth, email, password);
+          } catch (loginErr) {
+            if (loginErr.code === 'auth/user-not-found' || loginErr.code === 'auth/invalid-credential') {
+              userCredential = await createUserWithEmailAndPassword(auth, email, password);
+              await sendEmailVerification(userCredential.user);
+              await signOut(auth);
+              if (gateStatus) {
+                gateStatus.style.color = '#15803d';
+                gateStatus.textContent = 'Konto erstellt! Bestätigungs-E-Mail gesendet – bitte Link im Postfach klicken und dann einloggen.';
+              }
+              return;
+            }
+            throw loginErr;
+          }
 
+          if (!userCredential.user.emailVerified) {
+            await sendEmailVerification(userCredential.user);
+            await signOut(auth);
+            if (gateStatus) {
+              gateStatus.style.color = 'var(--danger)';
+              gateStatus.textContent = 'Bitte zuerst deine E-Mail bestätigen! Link wurde erneut gesendet.';
+            }
+            return;
+          }
+        } catch (err) {
+          if (gateStatus) {
+            gateStatus.style.color = 'var(--danger)';
+            gateStatus.textContent = err.code === 'auth/weak-password'
+              ? 'Passwort muss mindestens 6 Zeichen haben.'
+              : (err.code === 'auth/invalid-email' ? 'Bitte gib eine gültige E-Mail-Adresse ein.' : 'Anmeldung fehlgeschlagen.');
+          }
+          return;
+        }
         const existing = state.users.find((u) => (u.email || '').toLowerCase() === email);
         const userRecord = {
           firstName,
