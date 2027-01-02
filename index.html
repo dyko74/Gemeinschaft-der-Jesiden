@@ -2546,7 +2546,7 @@ for (let i = 0; i < 3; i++) ed.cards[i] = ed.cards[i] || {};
     if (cardFile) ed.cards[i].image = await fileToDataUrl(cardFile);
   }
 
-  localStorage.setItem('editorial', JSON.stringify(ed));
+  try { localStorage.setItem('editorial', JSON.stringify(ed)); } catch (e) { showToast('Bild zu groß für Browser-Speicher (nur temporär angezeigt)'); }
   applyEditorialToDom(ed);
   showToast('Startseite & Karten aktualisiert');
 });
