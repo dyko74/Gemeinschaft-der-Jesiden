@@ -2527,11 +2527,22 @@ for (let i = 0; i < 3; i++) ed.cards[i] = ed.cards[i] || {};
 });
   </script>
   <script type="module">
+ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
   import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const messaging = getMessaging();
-  const db = getFirestore();
+  const firebaseConfig = {
+    apiKey: "AIzaSyBfuL53uuUcBP3OS3woanmZyiU68cVON44",
+    authDomain: "gemeinschaft-der-jesiden.firebaseapp.com",
+    projectId: "gemeinschaft-der-jesiden",
+    storageBucket: "gemeinschaft-der-jesiden.firebasestorage.app",
+    messagingSenderId: "454016126248",
+    appId: "1:454016126248:web:3878a522774956d508941d"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const messaging = getMessaging(app);
+  const pushDb = getFirestore(app);
   const VAPID_KEY = "BD78-qIg0MjGrIq3otFVlsR6qoVZSMN9TfRpPkc5HoCxzSiloSjB6qTuozFS2s0xPBBXVmAVey41bKxgu5d7TUI";
 
   // Kleiner Klingelton (ohne extra MP3-Datei nötig)
@@ -2570,7 +2581,7 @@ for (let i = 0; i < 3; i++) ed.cards[i] = ed.cards[i] || {};
     });
 
     if (token) {
-      await setDoc(doc(db, "users", userId), { fcmToken: token }, { merge: true });
+     await setDoc(doc(pushDb, "users", userId), { fcmToken: token }, { merge: true });
       spieleKlingelton();
       alert("Klingel-Benachrichtigung aktiviert!");
     }
