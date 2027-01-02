@@ -2,12 +2,12 @@ importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: "DEIN_API_KEY",
-  authDomain: "DEIN_PROJECT_ID.firebaseapp.com",
-  projectId: "DEIN_PROJECT_ID",
-  storageBucket: "DEIN_PROJECT_ID.appspot.com",
+  apiKey: "AIzaSyBfuL53uuUcBP3OS3woanmZyiU68cVON44",
+  authDomain: "gemeinschaft-der-jesiden.firebaseapp.com",
+  projectId: "gemeinschaft-der-jesiden",
+  storageBucket: "gemeinschaft-der-jesiden.firebasestorage.app",
   messagingSenderId: "454016126248",
-  appId: "DEINE_APP_ID"
+  appId: "1:454016126248:web:3878a522774956d508941d",
 });
 
 const messaging = firebase.messaging();
@@ -17,6 +17,6 @@ messaging.onBackgroundMessage((payload) => {
   const body = payload.notification?.body || "";
   self.registration.showNotification(title, {
     body: body,
-    icon: "bilder/bilderroja.jpg"
+    icon: "Bilder/bilderroja.jpg"
   });
 });
