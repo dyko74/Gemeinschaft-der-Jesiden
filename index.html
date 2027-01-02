@@ -312,15 +312,15 @@
       <!-- Moderner Kultur-Banner -->
       <div class="culture-hero p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div class="space-y-2 max-w-xl relative z-10">
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background: rgba(254, 243, 199, 0.2); border: 1px solid rgba(254, 243, 199, 0.35);">
-            ☀ Êzîdî Kultur & Gemeinschaft
+<span id="heroBadgeText" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background: rgba(254, 243, 199, 0.2); border: 1px solid rgba(254, 243, 199, 0.35);">
+            Êzîdî Kultur & Gemeinschaft
           </span>
-          <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Unsere Wurzeln, unsere Sonne, unser Zusammenhalt.</h1>
-          <p class="text-sm sm:text-base" style="color: #fde68a;">
+          <h1 id="heroTitleText" class="text-2xl sm:text-3xl font-bold leading-tight">Unsere Wurzeln, unsere Sonne, unser Zusammenhalt.</h1>
+          <p id="heroSubtitleText" class="text-sm sm:text-base" style="color: #fde68a;">
             Ein moderner Ort für unsere Kultur, Traditionen, Bilder und den gemeinsamen Austausch.
           </p>
         </div>
-        <div class="w-28 h-28 sm:w-36 sm:h-36 shrink-0 relative z-10">
+        <div id="heroVisualBox" class="w-28 h-28 sm:w-36 sm:h-36 shrink-0 relative z-10">
           <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg" aria-hidden="true">
             <g fill="#fde047">
               <polygon points="100,4 106,46 94,46" transform="rotate(0 100 100)" />
@@ -353,7 +353,7 @@
       <!-- Kultur-Galerie -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="culture-card surface">
-          <div class="h-36 w-full" style="background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);">
+<div id="cardImg0" class="h-36 w-full" style="background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);">
             <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
               <circle cx="160" cy="48" r="26" fill="#fef08a" opacity="0.9" />
               <path d="M0 160 L0 120 Q80 95 160 115 T320 110 L320 160 Z" fill="#78350f" />
@@ -365,13 +365,13 @@
             </svg>
           </div>
           <div class="p-3.5">
-            <div class="font-bold text-sm">Lalish</div>
-            <div class="text-xs mt-0.5" style="color: var(--muted);">Unser spirituelles Zentrum & Symbol des Friedens.</div>
+            <div id="cardTitle0" class="font-bold text-sm">Lalish</div>
+            <div id="cardSub0" class="text-xs mt-0.5" style="color: var(--muted);">Unser spirituelles Zentrum & Symbol des Friedens.</div>
           </div>
         </div>
 
         <div class="culture-card surface">
-          <div class="h-36 w-full" style="background: linear-gradient(135deg, #1e1b4b 0%, #92400e 55%, #f59e0b 100%);">
+          <div id="cardImg1" class="h-36 w-full" style="background: linear-gradient(135deg, #1e1b4b 0%, #92400e 55%, #f59e0b 100%);">
             <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
               <g transform="translate(160,80)">
                 <circle r="54" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
@@ -392,13 +392,13 @@
             </svg>
           </div>
           <div class="p-3.5">
-            <div class="font-bold text-sm">Roja Êzîd (Die Sonne)</div>
-            <div class="text-xs mt-0.5" style="color: var(--muted);">Licht, Hoffnung und unsere 21-strahlige Identität.</div>
+            <div id="cardTitle1" class="font-bold text-sm">Roja Êzîd (Die Sonne)</div>
+            <div id="cardSub1" class="text-xs mt-0.5" style="color: var(--muted);">Licht, Hoffnung und unsere 21-strahlige Identität.</div>
           </div>
         </div>
 
         <div class="culture-card surface">
-          <div class="h-36 w-full" style="background: linear-gradient(135deg, #065f46 0%, #0f766e 50%, #f59e0b 100%);">
+          <div id="cardImg2" class="h-36 w-full" style="background: linear-gradient(135deg, #065f46 0%, #0f766e 50%, #f59e0b 100%);">
             <svg viewBox="0 0 320 160" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
               <!-- Stilisierte Pfauenfeder (Tawûsê Melek Inspiration) -->
               <path d="M160 150 Q158 95 160 40" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round" />
@@ -410,8 +410,8 @@
             </svg>
           </div>
           <div class="p-3.5">
-            <div class="font-bold text-sm">Tawûsê Melek</div>
-            <div class="text-xs mt-0.5" style="color: var(--muted);">Symbol unserer Tradition, Weisheit und Gemeinschaft.</div>
+            <div id="cardTitle2" class="font-bold text-sm">Tawûsê Melek</div>
+            <div id="cardSub2" class="text-xs mt-0.5" style="color: var(--muted);">Symbol unserer Tradition, Weisheit und Gemeinschaft.</div>
           </div>
         </div>
       </div>
@@ -726,6 +726,7 @@
           <button class="tab-btn active" data-admin-tab="post">Beitrag erstellen</button>
           <button class="tab-btn" data-admin-tab="users">Nutzer & Bann</button>
           <button class="tab-btn" data-admin-tab="manage">Verwalten</button>
+		  <button class="tab-btn" data-admin-tab="editorial">Startseite & Karten</button>
         </div>
 
         <!-- Beitrag erstellen -->
@@ -787,6 +788,35 @@
 
           <div class="space-y-2">
             <button id="clearChatBtn" class="btn btn-danger">Chat komplett leeren</button>
+          </div></div>
+<!-- Startseite & Karten bearbeiten -->
+        <div class="hidden space-y-3" data-admin-panel="editorial">
+          <div class="surface-2 p-3 space-y-3 rounded-xl">
+            <h3 class="font-bold text-sm">Hero-Banner</h3>
+            <input id="edHeroBadge" type="text" class="field" placeholder="Hero-Badge" />
+            <input id="edHeroTitle" type="text" class="field" placeholder="Hero-Titel" />
+            <textarea id="edHeroSubtitle" rows="2" class="field" placeholder="Hero-Untertitel"></textarea>
+            <label class="block text-xs font-semibold">Hero-Bild (optional)</label>
+            <input id="edHeroImageInput" type="file" accept="image/*" class="field text-xs" />
+
+            <div class="grid grid-cols-1 gap-2 pt-2 border-t" style="border-color: var(--border);">
+              <div class="text-xs font-semibold">Karte 1 (Lalish)</div>
+              <input id="edCardTitle0" type="text" class="field" placeholder="Titel Karte 1" />
+              <input id="edCardSub0" type="text" class="field" placeholder="Untertitel Karte 1" />
+              <input id="edCardImg0" type="file" accept="image/*" class="field text-xs" />
+
+              <div class="text-xs font-semibold pt-2">Karte 2 (Roja Êzîd)</div>
+              <input id="edCardTitle1" type="text" class="field" placeholder="Titel Karte 2" />
+              <input id="edCardSub1" type="text" class="field" placeholder="Untertitel Karte 2" />
+              <input id="edCardImg1" type="file" accept="image/*" class="field text-xs" />
+
+              <div class="text-xs font-semibold pt-2">Karte 3 (Tawûsê Melek)</div>
+              <input id="edCardTitle2" type="text" class="field" placeholder="Titel Karte 3" />
+              <input id="edCardSub2" type="text" class="field" placeholder="Untertitel Karte 3" />
+              <input id="edCardImg2" type="file" accept="image/*" class="field text-xs" />
+            </div>
+
+            <button type="button" id="saveEditorialBtn" class="btn btn-primary w-full">Startseite speichern</button>
           </div>
         </div>
       </div>
@@ -2279,15 +2309,18 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
       });
 
       // Admin-Tabs
-      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.adminTab;
-          document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('[data-admin-panel]').forEach((p) => {
-            p.classList.toggle('hidden', p.dataset.adminPanel !== tab);
-          });
-        });
-      });
+document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.adminTab;
+    document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('[data-admin-panel]').forEach((p) => {
+      p.classList.toggle('hidden', p.dataset.adminPanel !== tab);
+    });
+    if (tab === 'editorial' && typeof fillEditorialForm === 'function') {
+      fillEditorialForm();
+    }
+  });
+});
 
       // Admin-Beitrag Typ-Buttons & Formular
       const postType = document.getElementById('postType');
@@ -2463,6 +2496,60 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
         showToast('Chat geleert');
       });
     });
+
+function fillEditorialForm() {
+  const ed = state.editorial;
+  if (!ed) return;
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v || '';
+  };
+  setVal('edHeroBadge', ed.heroBadge);
+  setVal('edHeroTitle', ed.heroTitle);
+  setVal('edHeroSubtitle', ed.heroSubtitle);
+  (ed.cards || []).forEach((card, i) => {
+    setVal(`edCardTitle${i}`, card.title);
+    setVal(`edCardSub${i}`, card.subtitle);
+  });
+}
+function applyEditorialToDom(editorial) {
+  if (!editorial) return;
+  (editorial.cards || []).forEach((card, i) => {
+    if (!card) return;
+    const t = document.getElementById(`cardTitle${i}`);
+    const s = document.getElementById(`cardSub${i}`);
+    const box = document.getElementById(`cardImg${i}`);
+    if (t && card.title) t.textContent = card.title;
+    if (s && card.subtitle) s.textContent = card.subtitle;
+    if (card.image && box) {
+      box.innerHTML = `<img src="${card.image}" alt="${card.title || ''}" class="w-full h-full object-cover" />`;
+    }
+  });
+}
+document.getElementById('saveEditorialBtn')?.addEventListener('click', async () => {
+  const ed = state.editorial || (state.editorial = { cards: [{}, {}, {}] });
+ed.cards = Array.isArray(ed.cards) ? ed.cards : [];
+for (let i = 0; i < 3; i++) ed.cards[i] = ed.cards[i] || {};
+  const getVal = (id) => document.getElementById(id)?.value.trim() || '';
+
+  if (getVal('edHeroBadge')) ed.heroBadge = getVal('edHeroBadge');
+  if (getVal('edHeroTitle')) ed.heroTitle = getVal('edHeroTitle');
+  if (getVal('edHeroSubtitle')) ed.heroSubtitle = getVal('edHeroSubtitle');
+
+  const heroFile = document.getElementById('edHeroImageInput')?.files?.[0];
+  if (heroFile) ed.heroImage = await fileToDataUrl(heroFile);
+
+  for (let i = 0; i < 3; i++) {
+    if (getVal(`edCardTitle${i}`)) ed.cards[i].title = getVal(`edCardTitle${i}`);
+    if (getVal(`edCardSub${i}`)) ed.cards[i].subtitle = getVal(`edCardSub${i}`);
+    const cardFile = document.getElementById(`edCardImg${i}`)?.files?.[0];
+    if (cardFile) ed.cards[i].image = await fileToDataUrl(cardFile);
+  }
+
+  localStorage.setItem('editorial', JSON.stringify(ed));
+  applyEditorialToDom(ed);
+  showToast('Startseite & Karten aktualisiert');
+});
   </script>
 </body>
 </html>
