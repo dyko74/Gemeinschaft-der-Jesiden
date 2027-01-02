@@ -291,8 +291,9 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <button id="themeToggleBtn" class="btn btn-secondary" title="Design wechseln" aria-label="Design wechseln">🌓</button>
-        <button id="openSettingsBtn" class="btn btn-secondary" title="Einstellungen" aria-label="Einstellungen">⚙</button>
-        <button id="openAdminBtn" class="btn btn-secondary hidden">🔒 Admin</button>
+      	  <button id="openSettingsBtn" class="btn btn-secondary" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+       <button type="button" class="btn btn-secondary" onclick="aktivierePush(window.currentUserId || 'mitglied')" title="Benachrichtigungen aktivieren">🔔</button>
+	   <button id="openAdminBtn" class="btn btn-secondary hidden">🔒 Admin</button>
         <button id="logoutBtn" class="btn btn-secondary" title="Abmelden">↩</button>
       </div>
     </div>
@@ -2525,5 +2526,71 @@ for (let i = 0; i < 3; i++) ed.cards[i] = ed.cards[i] || {};
   showToast('Startseite & Karten aktualisiert');
 });
   </script>
+  <script type="module">
+  import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const messaging = getMessaging();
+  const db = getFirestore();
+  const VAPID_KEY = "BD78-qIg0MjGrIq3otFVlsR6qoVZSMN9TfRpPkc5HoCxzSiloSjB6qTuozFS2s0xPBBXVmAVey41bKxgu5d7TUI";
+
+  // Kleiner Klingelton (ohne extra MP3-Datei nötig)
+  function spieleKlingelton() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (_) {}
+  }
+
+  async function aktivierePush(userId = "mitglied") {
+    if (!("Notification" in window)) {
+      alert("Dieser Browser unterstützt keine Benachrichtigungen.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      alert("Benachrichtigungen wurden blockiert.");
+      return;
+    }
+
+    const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    const token = await getToken(messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: swReg
+    });
+
+    if (token) {
+      await setDoc(doc(db, "users", userId), { fcmToken: token }, { merge: true });
+      spieleKlingelton();
+      alert("Klingel-Benachrichtigung aktiviert!");
+    }
+  }
+
+  // Wenn der Chat bereits offen ist: Ton + Benachrichtigung mit Absender
+  onMessage(messaging, (payload) => {
+    const title = payload.notification?.title || "Neue Nachricht";
+    const body = payload.notification?.body || "";
+    spieleKlingelton();
+    if (Notification.permission === "granted") {
+      new Notification(title, {
+        body,
+        icon: "Bilder/bilderroja.jpg"
+      });
+    }
+  });
+
+  window.aktivierePush = aktivierePush;
+  window.spieleKlingelton = spieleKlingelton;
+</script>
 </body>
 </html>
